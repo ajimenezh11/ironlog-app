@@ -23,8 +23,12 @@ function webglAvailable() {
   } catch (e) { return false; }
 }
 
-/** Mini estudio fotográfico: una caja con paneles de luz que se refleja en los metales. claro: paredes blancas. */
-function studioEnvironment(renderer, claro) {
+/**
+ * Mini estudio fotográfico: una caja con paneles de luz que se refleja en los metales.
+ * claro: paredes blancas · metal: además, luces y franjas oscuras delante, que son las que dibujan el brillo.
+ */
+function studioEnvironment(renderer, kind) {
+  const claro = kind === 'claro' || kind === 'metal';
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = new THREE.Scene();
   const room = new THREE.Mesh(
@@ -47,6 +51,12 @@ function studioEnvironment(renderer, claro) {
   if (claro) {
     panel(0x2a2e31, 1, 0.8, 6, 4.5, 0, 1.5);      // franja oscura: sin ella el cromo sale plano
     panel(0x4a5054, 1, 6, 0.7, 0, -3.5, 3);
+    if (kind === 'metal') {
+      panel(0xffffff, 2.6, 2.6, 8, -4, 0.6, 2.6);
+      panel(0x3a3e40, 1, 1.1, 8, -1.9, 0, 4.4);
+      panel(0xffffff, 1.9, 1.8, 8, 0.6, 0.6, 4.8);
+      panel(0x3a3e40, 1, 9, 1.6, 0, -4, 1.5);
+    }
   } else {
     panel(0xc6f432, 0.9, 1, 4, 4.5, 0, -1);       // acento lima derecha
     panel(0x8fa3ff, 0.5, 4, 1, 0, -2, -4.5);      // contraluz frío
@@ -59,7 +69,7 @@ function studioEnvironment(renderer, claro) {
 
 /**
  * Crea una escena en `container`.
- * opts: { fov, camPos:[x,y,z], lookAt:[x,y,z], env: false (sin reflejos) o 'claro', alpha: bool }
+ * opts: { fov, camPos:[x,y,z], lookAt:[x,y,z], env: false (sin reflejos), 'claro' o 'metal', alpha: bool }
  * Devuelve { scene, camera, renderer, onFrame(fn), dispose(), el } o null sin WebGL.
  */
 function create(container, opts) {
@@ -80,7 +90,7 @@ function create(container, opts) {
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  if (opts.env !== false) scene.environment = studioEnvironment(renderer, opts.env === 'claro');
+  if (opts.env !== false) scene.environment = studioEnvironment(renderer, opts.env);
 
   const camera = new THREE.PerspectiveCamera(opts.fov || 35, 1, 0.1, 100);
   const cp = opts.camPos || [0, 0, 6];

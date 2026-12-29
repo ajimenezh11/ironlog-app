@@ -3,6 +3,7 @@
  * Hoy: qué toca entrenar, cómo va la semana, lo que llevas comido y qué músculos están descansados.
  */
 import { barbell } from '../componentes/barra.js';
+import { badge } from '../componentes/insignia.js';
 import { three } from '../escenas3d/escenario.js';
 import { SESSION_PLATES, weekBar } from '../escenas3d/barra.js';
 import { agenda } from '../logica/agenda.js';
@@ -14,6 +15,7 @@ import { applyWeek } from '../logica/programa.js';
 import { progress } from '../logica/sesion.js';
 import { store } from '../servicios/datos.js';
 import { nutrition } from '../servicios/nutricion.js';
+import { ranks } from '../servicios/rangos.js';
 import { isoDay } from '../utilidades/fechas.js';
 import { repsText } from '../utilidades/formato.js';
 import { ui } from '../utilidades/ui.js';
@@ -118,13 +120,14 @@ function render(view) {
 
       <div class="home-side">
         <section class="home-week" aria-label="Esta semana">
-          <div class="section-head"><h2>Esta semana</h2>${plan.total ? '<p class="muted small">' + plan.done + ' de ' + plan.total + ' sesiones</p>' : ''}</div>
+          <div class="section-head"><h2>Esta semana</h2>${plan.total ? '<p class="muted small">' + plan.done + ' de ' + plan.total + (plan.total === 1 ? ' sesión</p>' : ' sesiones</p>') : ''}</div>
           ${weekHTML(plan)}
           ${streak > 1 ? '<p class="muted small streak">' + icon('racha') + ' Llevas ' + streak + ' semanas seguidas entrenando 3 días o más</p>' : ''}
         </section>
         <div class="rows">
           <section class="row home-food" id="nutrition" aria-label="Nutrición de hoy"><div class="skeleton"></div></section>
           ${state.sessions.length ? `
+          <a class="row" id="rank" href="#/progreso/rangos"><div><h3>Rangos</h3><p class="muted small">Del Hierro al Iridio: mira en cuál está cada músculo</p></div><span class="chev">${icon('siguiente')}</span></a>
           <a class="row" href="#/progreso"><div><h3>Recuperación</h3><p class="muted small">${esc(readyText(state))}</p></div><span class="chev">${icon('siguiente')}</span></a>
           <a class="row" href="#/progreso/historial"><div><h3>Última sesión</h3><p class="muted small">${esc(lastSession.routineName || 'Sesión')}, ${relDate(lastSession.date)}</p></div><span class="chev">${icon('siguiente')}</span></a>` : ''}
           ${store.getDraft() ? '' : `<a class="row" href="#/generador/hoy"><div><h3>Sesión suelta</h3><p class="muted small">Dime el tiempo que tienes y sale una sesión con lo que más falta te hace</p></div><span class="chev">${icon('siguiente')}</span></a>`}
@@ -137,6 +140,14 @@ function render(view) {
   Promise.all([nutrition.goal(), nutrition.mealsBetween(isoDay(), isoDay())])
     .then(([goal, entries]) => { if (alive) box.innerHTML = foodHTML(goal, entries); })
     .catch(err => { if (alive) box.innerHTML = '<div><h3>Comida</h3><p class="muted small">No se ha podido cargar: ' + esc(err.message) + '</p></div><a class="btn sm" href="#/nutricion">Abrir</a>'; });
+
+  const rankRow = view.querySelector('#rank');
+  if (rankRow) ranks.load().then(({ all }) => {
+    if (!alive || !all || !all.measured.length) return; // sin peso ni sexo se queda la invitación
+    const { global } = all;
+    rankRow.querySelector('p').textContent = global.label + (global.next ? '. Te faltan ' + global.left + (global.left === 1 ? ' punto' : ' puntos') + ' para ' + global.next : '. No hay más arriba');
+    rankRow.insertAdjacentHTML('afterbegin', badge(global));
+  }).catch(() => { /* se queda la invitación */ });
 
   const stage = view.querySelector('#bar');
   let unmount = null;

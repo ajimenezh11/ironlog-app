@@ -9,6 +9,7 @@
 import { charts } from '../componentes/graficas.js';
 import { subnav } from '../componentes/subnav.js';
 import { bars3d } from '../escenas3d/barras.js';
+import { ASSISTED } from '../dominio/marcas.js';
 import { body } from '../escenas3d/cuerpo.js';
 import { three } from '../escenas3d/escenario.js';
 import { agenda } from '../logica/agenda.js';
@@ -80,7 +81,7 @@ function render(view) {
 
   const counts = {};
   sessions.forEach(s => s.entries.forEach(e => {
-    if (e.sets.some(x => x.done && x.kg > 0)) counts[e.exId] = (counts[e.exId] || 0) + 1;
+    if (!ASSISTED.includes(e.exId) && e.sets.some(x => x.done && x.kg > 0)) counts[e.exId] = (counts[e.exId] || 0) + 1;
   }));
   const exIds = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
   if (!exIds.length) {

@@ -9,9 +9,11 @@
  */
 import { barbell } from '../componentes/barra.js';
 import { exerciseSheet } from '../componentes/ficha-ejercicio.js';
+import { badge } from '../componentes/insignia.js';
 import { modal } from '../componentes/modal.js';
 import { timer } from '../componentes/temporizador.js';
 import { toast } from '../componentes/toast.js';
+import { ASSISTED } from '../dominio/marcas.js';
 import { SESSION_PLATES, weekBar } from '../escenas3d/barra.js';
 import { three } from '../escenas3d/escenario.js';
 import { agenda } from '../logica/agenda.js';
@@ -21,7 +23,9 @@ import { alternatives, listText } from '../logica/generador.js';
 import { programOf, programWeek } from '../logica/programa.js';
 import { logic } from '../logica/progreso.js';
 import { blocks, buildDraft, buildEntry, nextSet, progress, restAfter, toSession } from '../logica/sesion.js';
+import { board as leaderboard } from '../servicios/clasificacion.js';
 import { store } from '../servicios/datos.js';
+import { ranks } from '../servicios/rangos.js';
 import { kgText, repsText, restText } from '../utilidades/formato.js';
 import { keepAwake } from '../utilidades/pantalla.js';
 import { ui } from '../utilidades/ui.js';
@@ -52,7 +56,7 @@ function render(view, params) {
     view.innerHTML = emptyHTML('Tienes otra sesión a medias', draft.routineName + '. Termínala o descártala antes de empezar otra.', '#/entrenar/' + draft.routineId, 'Seguir con esa') +
       ' <button class="btn danger-ghost" id="discard-other">Descartarla</button>';
     let inner = null;
-    view.querySelector('#discard-other').addEventListener('click', () => { store.clearDraft(); inner = render(view, params); });
+    view.querySelector('#discard-other').addEventListener('click', () => { timer.stop(); store.clearDraft(); inner = render(view, params); });
     return () => { if (inner) inner(); };
   }
   if (!draft) {
@@ -137,7 +141,7 @@ function render(view, params) {
         <p class="tb-hint ${e.suggestion.up ? 'up' : ''}">${e.suggestion.up ? '<mark>' + esc(e.suggestion.reason) + '</mark>' : esc(e.suggestion.reason)}</p>
         ${bar ? '<div id="plates"></div>' : ''}
         <div class="tb-inputs ${seconds && !(Number(s.kg) > 0) ? 'one' : ''}">
-          ${seconds && !(Number(s.kg) > 0) ? '' : stepperHTML('kg', s.kg, ex && ex.equipment === 'Mancuernas' ? 'Kilos por mano' : 'Kilos')}
+          ${seconds && !(Number(s.kg) > 0) ? '' : stepperHTML('kg', s.kg, !ex ? 'Kilos' : ASSISTED.includes(ex.id) ? 'Kilos de ayuda' : ex.equipment === 'Mancuernas' ? 'Kilos por mano' : 'Kilos')}
           ${stepperHTML('reps', s.reps, seconds ? 'Segundos' : 'Repeticiones')}
         </div>
         <p class="field-error" id="set-error" role="alert" hidden></p>
@@ -323,10 +327,14 @@ function render(view, params) {
   }
 
   // ---------- Terminar ----------
+  /** El descanso se para antes: al pararse, vuelve a guardar el borrador. */
+  function close() {
+    timer.stop();
+    store.clearDraft();
+  }
   async function discard() {
     if (!(await modal.confirm('Descartar la sesión', 'Se perderán las series que has apuntado hoy.', 'Descartar', true))) return;
-    store.clearDraft();
-    timer.stop();
+    close();
     location.hash = '#/';
   }
   async function finish(button) {
@@ -344,8 +352,7 @@ function render(view, params) {
       toast.show('No se ha podido guardar la sesión: ' + err.message, 'error');
       return;
     }
-    store.clearDraft();
-    timer.stop();
+    close();
     stopAll();
     stopAll = showSummary(view, saved, records);
   }
@@ -456,7 +463,15 @@ function render(view, params) {
   return () => stopAll();
 }
 
-/** Final de la sesión: un disco más en la barra de la semana, los números y los récords. */
+/** Lo que ha subido de rango con esta sesión. */
+function rankUpsHTML(up) {
+  const shown = up.slice(0, 5), more = up.length - shown.length;
+  return '<h2 class="records-title">' + (up.some(u => u.from) ? 'Subes de rango' : 'Tus primeros rangos') + '</h2><ul class="rank-ups">' + shown.map(({ key, from, to }) =>
+    '<li>' + badge(to) + '<div><b>' + esc(key === 'global' ? 'Global' : ui.muscleLabel(key)) + ': ' + esc(to.label) + '</b><small>' + (from ? 'Antes, ' + esc(from.label) : 'Nuevo') + '</small></div></li>').join('') + '</ul>' +
+    '<p><a class="link" href="#/progreso/rangos">' + (more ? 'Ver los ' + up.length + ' que cambian' : 'Ver mis rangos') + '</a></p>';
+}
+
+/** Final de la sesión: un disco más en la barra de la semana, los números, los récords y los rangos. */
 function showSummary(view, session, records) {
   const week = agenda(store.state);
   const volume = logic.sessionVolume(session);
@@ -470,7 +485,7 @@ function showSummary(view, session, records) {
     <section class="board summary" aria-label="Resumen">
       <div class="board-in">
         <h1>${full ? 'Semana completa' : 'Un disco más'}</h1>
-        <p class="today-text">${esc(session.routineName)} guardada. Llevas ${week.done} de ${week.total} sesiones esta semana.</p>
+        <p class="today-text">${esc(session.routineName)} guardada. Llevas ${week.done} de ${week.total} ${week.total === 1 ? 'sesión' : 'sesiones'} esta semana.</p>
         <div class="week-bar" id="bar" aria-hidden="true"></div>
         <div class="stats">
           <div class="stat"><p class="stat-n">${session.durationMin}</p><p class="stat-l">${session.durationMin === 1 ? 'minuto' : 'minutos'}</p></div>
@@ -479,6 +494,7 @@ function showSummary(view, session, records) {
         </div>
         ${diff ? '<p>' + (diff > 0 ? '<mark>' + num(diff) + ' kg más</mark> que la última vez que la hiciste.' : num(-diff) + ' kg menos que la última vez. También cuenta.') + '</p>' : ''}
         ${records.length ? '<h2 class="records-title">' + (records.length === 1 ? 'Récord nuevo' : records.length + ' récords nuevos') + '</h2><ul class="records">' + records.map(r => '<li>' + esc(r) + '</li>').join('') + '</ul>' : ''}
+        <div id="ups" aria-live="polite"></div>
       </div>
       <a class="tray" href="#/progreso"><span>Ver mi progreso</span></a>
     </section>
@@ -502,6 +518,15 @@ function showSummary(view, session, records) {
   if (three.webglAvailable()) unmount = weekBar.mount(stage, { loaded: week.done, total: week.total, onlyLast: true });
   else stage.innerHTML = barbell.svg(SESSION_PLATES.slice(0, week.done).map(p => Number(p.kg.replace(',', '.'))), { from: week.done - 1 });
   if (records.length) ui.confetti();
+  // Los rangos se calculan aparte: si algo falla, el entrenamiento ya está guardado y el resumen, en pantalla
+  ranks.after(session).then(result => {
+    if (!result) return;
+    if (result.up.length && view.isConnected) {
+      view.querySelector('#ups').innerHTML = rankUpsHTML(result.up);
+      if (!records.length) ui.confetti();
+    }
+    return leaderboard.sync(result.all);
+  }).catch(() => { /* la clasificación se pone al día al abrirla */ });
   return () => { if (unmount) unmount(); };
 }
 

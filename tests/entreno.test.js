@@ -34,6 +34,17 @@ test('en segundos se progresa de 5 en 5', () => {
   const hold = { ...item, reps: 30, repsMax: 45 };
   assert.deepStrictEqual(today(done([30, 30, 30].map(Number)).map(s => ({ ...s, entries: [{ exId: 'press-banca', sets: s.entries[0].sets.map(x => ({ ...x, kg: 0 })) }] })), hold, 'seg'), [0, 35, false]);
 });
+test('con ayuda se progresa quitando kilos, y no hay récord por poner más', () => {
+  const help = (kg, reps) => [{ date: '2026-12-01T10:00:00Z', entries: [{ exId: 'dominadas-asistidas', sets: reps.map(r => ({ kg, reps: r, done: true })) }] }];
+  const machine = { ...item, exId: 'dominadas-asistidas' };
+  assert.deepStrictEqual(today(help(30, [12, 12, 12]), machine), [27.5, 8, true]);
+  assert.deepStrictEqual(today(help(1, [12, 12, 12]), machine), [0, 8, true], 'nunca baja de cero');
+  assert.deepStrictEqual(logic.newRecords(help(30, [8]), help(50, [8])[0], id => id), []);
+  assert.strictEqual(logic.personalRecords(help(30, [8]), 'dominadas-asistidas').best1RM, 0);
+});
+test('los récords se escriben con coma', () => {
+  assert.deepStrictEqual(logic.newRecords(done([8]), { entries: [{ exId: 'press-banca', sets: [{ kg: 62.5, reps: 8, done: true }] }] }, () => 'Press banca'), ['Press banca: 62,5 kg (récord de peso)']);
+});
 test('una serie en segundos admite más de 100', () => {
   assert.strictEqual(logic.validateSet(0, 120, 'seg'), null);
   assert.match(logic.validateSet(0, 120), /entre 1 y 100/);

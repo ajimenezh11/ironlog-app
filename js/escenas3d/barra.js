@@ -17,8 +17,8 @@ export const SESSION_PLATES = [
 ];
 const HUB = 0.24, SLEEVE = 0.075, GAP = 0.02;
 
-/** Peso y marca en la cara del disco: dos textos en arco, uno arriba y otro abajo. */
-function faceTexture(kg, dark) {
+/** Cara del disco: dos textos en arco, uno arriba y otro abajo. */
+export function faceTexture(top, bottom, dark) {
   const S = 512, c = document.createElement('canvas');
   c.width = c.height = S;
   const ctx = c.getContext('2d');
@@ -39,33 +39,44 @@ function faceTexture(kg, dark) {
       x += widths[i];
     });
   };
-  arc(kg + ' KG', 82, 1);
-  arc('IRONLOG', 50, -1);
+  arc(top, top.length > 6 ? 66 : 82, 1);
+  arc(bottom, 50, -1);
   const t = new THREE.CanvasTexture(c);
   t.encoding = THREE.sRGBEncoding;
   t.anisotropy = 8;
   return t;
 }
 
+/** Perfil de un disco de radio r y ancho w, para tornearlo (LatheGeometry): llanta, rebaje y agujero del buje. */
+export function plateProfile(r, w, bore) {
+  const h = w / 2, b = 0.03;
+  const side = [[bore, h * 0.86], [r * 0.4, h * 0.8], [r * 0.46, h * 0.62], [r * 0.82, h * 0.62], [r * 0.87, h * 0.94], [r - b, h], [r - b * 0.3, h - b * 0.35], [r, h - b * 1.1]];
+  return side.concat(side.map(([x, y]) => [x, -y]).reverse()).map(([x, y]) => new THREE.Vector2(x, y));
+}
+
+/** Anillo plano con la textura de faceTexture ajustada a la zona rebajada. */
+export function plateFace(r, tex) {
+  const face = new THREE.Mesh(new THREE.RingGeometry(r * 0.44, r * 0.86, 96), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.6, depthWrite: false }));
+  // RingGeometry reparte la textura por todo el cuadrado que la contiene
+  const uv = face.geometry.getAttribute('uv'), pos = face.geometry.getAttribute('position');
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5 + pos.getX(i) / (r * 1.76), 0.5 + pos.getY(i) / (r * 1.76));
+  return face;
+}
+
 /** Disco macizo con el eje en X, formado al girar su perfil. */
 function buildPlate({ kg, color, r, w }, steel) {
   const g = new THREE.Group();
-  const h = w / 2, b = 0.03, bore = Math.min(HUB, r * 0.4);
-  const side = [[bore, h * 0.86], [r * 0.4, h * 0.8], [r * 0.46, h * 0.62], [r * 0.82, h * 0.62], [r * 0.87, h * 0.94], [r - b, h], [r - b * 0.3, h - b * 0.35], [r, h - b * 1.1]];
-  const profile = side.concat(side.map(([x, y]) => [x, -y]).reverse()).map(([x, y]) => new THREE.Vector2(x, y));
+  const h = w / 2, bore = Math.min(HUB, r * 0.4);
   const rubber = new THREE.MeshPhysicalMaterial({ color, roughness: 0.52, clearcoat: 0.5, clearcoatRoughness: 0.3, envMapIntensity: 0.42 });
-  const body = new THREE.Mesh(new THREE.LatheGeometry(profile, 96), rubber);
+  const body = new THREE.Mesh(new THREE.LatheGeometry(plateProfile(r, w, bore), 96), rubber);
   // Buje de acero con el canto redondeado y la ranura donde entra la barra
   const e = w * 0.45, R = bore + 0.02;
   const hub = new THREE.Mesh(new THREE.LatheGeometry([[0.1, -e], [R - 0.03, -e], [R, -e + 0.03], [R, e - 0.03], [R - 0.03, e], [0.17, e], [0.155, e - 0.012], [0.14, e], [0.1, e]].map(([x, y]) => new THREE.Vector2(x, y)), 64), steel);
   const slot = new THREE.Mesh(new THREE.RingGeometry(SLEEVE, 0.102, 48), new THREE.MeshBasicMaterial({ color: 0x23272a }));
   slot.rotation.x = -Math.PI / 2;
   slot.position.y = e + 0.001;
-  const tex = faceTexture(kg, r < 0.7 ? kg === '5' || kg === '1,25' : kg === '15');
-  const face = new THREE.Mesh(new THREE.RingGeometry(r * 0.44, r * 0.86, 96), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.6, depthWrite: false }));
-  // RingGeometry reparte la textura por todo el cuadrado que la contiene: se ajusta a la zona rebajada
-  const uv = face.geometry.getAttribute('uv'), pos = face.geometry.getAttribute('position');
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5 + pos.getX(i) / (r * 1.76), 0.5 + pos.getY(i) / (r * 1.76));
+  const tex = weightTexture({ kg, r });
+  const face = plateFace(r, tex);
   face.rotation.set(-Math.PI / 2, 0, Math.PI / 2); // el peso, arriba
   face.position.y = h * 0.62 + 0.004;
   g.add(body, hub, slot, face);
@@ -88,7 +99,10 @@ function buildGhost({ r, w }) {
   return g;
 }
 
-function contactShadow() {
+/** El peso del disco en su cara, con letra oscura en los colores claros. */
+const weightTexture = ({ kg, r }) => faceTexture(kg + ' KG', 'IRONLOG', r < 0.7 ? kg === '5' || kg === '1,25' : kg === '15');
+
+export function contactShadow() {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const ctx = c.getContext('2d');
@@ -166,7 +180,7 @@ function mount(container, { loaded, total, onlyLast = false }) {
   document.fonts.load('900 78px Archivo').then(() => moving.forEach(({ disc }, i) => redraw(disc, plates[i]))).catch(() => { /* queda la fuente del sistema */ });
 
   function redraw(disc, p) {
-    const fresh = faceTexture(p.kg, p.r < 0.7 ? p.kg === '5' || p.kg === '1,25' : p.kg === '15');
+    const fresh = weightTexture(p);
     disc.userData.tex.image = fresh.image;
     disc.userData.tex.needsUpdate = true;
     fresh.dispose();

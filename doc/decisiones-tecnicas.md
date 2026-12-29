@@ -367,6 +367,39 @@
 - **Decisión:** (2), para que la prueben conocidos.
 - **Consecuencias:** Alguien puede registrarse con un correo que no es suyo, y quien olvida la contraseña no puede recuperarla: el registro lo avisa. Lo que ve cada persona no cambia, porque las reglas de la base de datos son las mismas. Hay que volver a encenderlo antes de abrirla al público.
 
+### ADR-035 — Rangos por músculo
+
+- **Estado:** Implantada.
+- **Fecha:** 2026-12-29.
+- **Contexto:** El alumno pide rangos como los de la app Symmetry. Se toma la idea (un rango por ejercicio, por músculo y global, ajustado al peso y al sexo); los nombres, las insignias, los números y el diseño son propios.
+- **Opciones:** (1) sumar kilos levantados, que premia ir mucho y no ser fuerte; (2) comparar con el resto de usuarios, que todavía no hay y harían cambiar tu rango sin que tú hicieras nada; (3) comparar tu mejor marca con una de referencia.
+- **Decisión:** (3), con estas reglas (`js/logica/rangos.js` y `js/dominio/marcas.js`):
+  - **Ejercicio:** tu mejor serie, pasada a una repetición con la fórmula de Epley (más de 15 repeticiones cuentan como 15), entre la referencia. En los ejercicios sin peso se comparan repeticiones o segundos.
+  - **Referencia:** la de un hombre de 75 kg. Para una mujer se multiplica por un número según el músculo, y para otro peso, por (peso ÷ peso de referencia) elevado a 2/3.
+  - **Puntos:** de 0 a 700. Cada rango son 100 y cada división, la tercera parte.
+  - **Músculo:** la media de los dos mejores ejercicios; con uno solo, el 85 %. **Global:** la media de los ocho músculos, y los que no se han medido cuentan cero.
+- **Motivos:** El exponente 2/3 está porque la fuerza no crece tanto como el peso: dividir sin más daría ventaja a quien pesa poco. Siempre cuenta la mejor marca, porque un rango que baja al descansar anima a no descansar. Los músculos sin medir cuentan cero para que compense entrenarlo todo.
+- **De dónde salen los números:**
+
+  | Qué | Dato | Fuente |
+  |---|---|---|
+  | Oro, Platino y Diamante en press banca | 1RM entre peso corporal, 20–29 años. Hombres: mediana 1,06, 25 % mejor 1,26, 5 % mejor 1,63. Mujeres: 0,65, 0,77 y 1,01. Los cortes son 1, 1,25 y 1,6 (por 0,65 en mujeres) | Tablas del Cooper Institute, leídas en [fitnessnorms](https://fitnessnorms.pages.dev/strength/cooper-bench-press/male/age-20-29) y [getfitcraft](https://getfitcraft.com/blog/average-bench-press), que las copian |
+  | Iridio | 10 % mejor de quienes compiten en powerlifting, 18–35 años. Banca 1,95 y 1,35 (hombres y mujeres), sentadilla 2,83 y 2,26, peso muerto 3,25 y 2,66. Con los cortes elegidos queda un poco por debajo | [van den Hoek y otros, 2024](https://pubmed.ncbi.nlm.nih.gov/39060209/) |
+  | Plancha | Media de 124 s en hombres y 83 s en mujeres. La referencia es 110 y 82 | [Strand y otros, 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4096102) |
+  | Todo lo demás | **Estimación propia**, a partir de la relación habitual entre ejercicios | — |
+
+- **Consecuencias:** Son orientativos, y la app lo dice. Cambiar una referencia cambia los rangos de todo el mundo. Un ejercicio nuevo del catálogo necesita su marca en `marcas.js`: lo comprueba `tests/rangos.test.js`. Los que crea cada persona no dan rango. Los kilos de una máquina no son iguales en todos los gimnasios.
+
+### ADR-036 — Clasificación entre usuarios
+
+- **Estado:** Implantada.
+- **Fecha:** 2026-12-29.
+- **Contexto:** El alumno pide una tabla con los rangos de todos. Hasta ahora nadie podía ver nada de otra persona.
+- **Opciones:** (1) dejar que se lean los entrenamientos y el peso de todos y calcularla con ellos; (2) una tabla aparte con lo mínimo que hay que enseñar.
+- **Decisión:** (2). `ranking` guarda un apodo y los puntos. Solo sale quien se apunta, y lo que verán los demás está escrito encima del botón. Ni siquiera esa tabla se puede leer: la función `leaderboard()` da el puesto, el apodo y los puntos de los 100 primeros y de quien pregunta, sin decir a qué cuenta pertenecen.
+- **Motivos:** Lo que no se guarda no se puede escapar. Un apodo no admite arroba, para que nadie ponga su correo sin querer. Quien prueba la app sin cuenta no ve la clasificación, en vez de ver una con gente inventada.
+- **Consecuencias:** Los puntos los calcula el navegador de cada uno, y no hay forma de comprobar lo que alguien dice que levanta: sirve para picarse, no para dar premios. No hay botón para denunciar un apodo: se borra a mano (`poner-en-internet.md`). `leaderboard()` se ejecuta con permisos de su dueño y Supabase lo señala en sus avisos: es a propósito, y por eso solo devuelve esas columnas. El aviso de privacidad se cambió el mismo día que se había publicado, así que los dos textos llevan la misma fecha; entonces solo existía la cuenta del alumno.
+
 ---
 
 ## Pendiente

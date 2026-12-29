@@ -57,6 +57,8 @@ const { cloudStorage } = await import('../js/servicios/almacen-nube.js');
 const { browserStorage } = await import('../js/servicios/almacen-navegador.js');
 const { isSecretKey } = await import('../js/servicios/cuenta.js');
 const { http } = await import('../js/servicios/http.js');
+const { isStale, leaderboard } = await import('../js/servicios/clasificacion.js');
+const { RANKED, rankOf } = await import('../js/logica/rangos.js');
 
 const ANA = 'ana@ejemplo.com', BLAS = 'blas@ejemplo.com', KEY = 'barra de 20 kilos';
 let ana, blas;
@@ -214,6 +216,50 @@ await test('Si se corta la conexión, avisa y no da el cambio por bueno', async 
   assert.deepEqual((await http.get('weights')).data, []);
 });
 
+console.log('Clasificación');
+/** Los rangos de una persona, como los da logica/rangos.js: puntos del global y de los músculos medidos. */
+const ranked = (global, muscles = {}) => ({ global: rankOf(global), muscles: Object.fromEntries(RANKED.map(m => [m, muscles[m] ? rankOf(muscles[m]) : null])) });
+await test('Solo sale quien se apunta, con su apodo y sus puntos', async () => {
+  const mine = leaderboard(ana), other = leaderboard(blas);
+  assert.equal(mine.open, true);
+  assert.equal(await mine.mine(), null);
+  assert.deepEqual(await mine.top('global'), []);
+  await mine.join('Ana 90', ranked(250, { pecho: 410 }));
+  assert.equal(await other.mine(), null);
+  assert.deepEqual(await other.top('global'), [{ place: 1, alias: 'Ana 90', points: 250, mine: false, people: 1 }], 'ni el correo, ni el peso, ni de quién es');
+  await other.join('Blas', ranked(300));
+  assert.deepEqual((await mine.top('global')).map(r => [r.place, r.alias, r.mine]), [[1, 'Blas', false], [2, 'Ana 90', true]]);
+  assert.deepEqual((await other.top('pecho')).map(r => r.alias), ['Ana 90'], 'sin medir un músculo no se sale en él');
+});
+await test('Dos personas no pueden tener el mismo apodo, y un correo no vale', async () => {
+  await assert.rejects(leaderboard(blas).join('ANA 90', ranked(1)), /ya lo tiene otra persona/);
+  await assert.rejects(leaderboard(blas).join(BLAS, ranked(1)), /no vale/);
+  await leaderboard(blas).join('Blas el fuerte', ranked(300));
+  assert.equal((await leaderboard(blas).mine()).alias, 'Blas el fuerte');
+});
+await test('Los puntos se ponen al día sin apuntar a quien no quiere salir', async () => {
+  const mine = leaderboard(ana), now = ranked(320, { pecho: 430 });
+  assert.equal(isStale(await mine.mine(), now), true);
+  await mine.sync(now);
+  assert.equal(isStale(await mine.mine(), now), false);
+  assert.deepEqual((await mine.top('global')).map(r => r.alias), ['Ana 90', 'Blas el fuerte']);
+  await leaderboard(blas).leave();
+  await leaderboard(blas).sync(ranked(700));
+  assert.equal(await leaderboard(blas).mine(), null);
+  assert.deepEqual((await mine.top('global')).map(r => r.alias), ['Ana 90']);
+});
+await test('Nadie lee ni cambia la fila de otra persona, ni sin cuenta', async () => {
+  assert.deepEqual((await blas.client.from('ranking').select('alias')).data, []);
+  await blas.client.from('ranking').update({ global: 0 }).eq('user_id', ana.user.id);
+  await blas.client.from('ranking').delete().eq('user_id', ana.user.id);
+  assert.equal((await leaderboard(ana).mine()).global, 320);
+  assert.equal((await blas.client.from('ranking').upsert({ user_id: ana.user.id, alias: 'Falsa', global: 1 })).error.code, '42501');
+  const { account } = await openApp();
+  await account.client.auth.signOut({ scope: 'local' });
+  assert.equal((await account.client.rpc('leaderboard', { list: 'global' })).error.code, '42501');
+  assert.equal(leaderboard({ client: account.client, user: null }).open, false);
+});
+
 console.log('Probar sin cuenta');
 await test('La prueba empieza con datos de ejemplo y se queda en el navegador', async () => {
   const { account } = await openApp();
@@ -286,8 +332,10 @@ await test('Borrar la cuenta borra también todo lo guardado', async () => {
   const id = ana.user.id;
   await ana.remove();
   assert.equal(ana.who, null);
-  const { rows: [{ n }] } = await cloud.db.query('select count(*)::int as n from public.records where user_id = $1', [id]);
-  assert.equal(n, 0);
+  for (const table of ['records', 'ranking']) {
+    const { rows: [{ n }] } = await cloud.db.query(`select count(*)::int as n from public.${table} where user_id = $1`, [id]);
+    assert.equal(n, 0, table);
+  }
   const { account } = await openApp();
   await fails(account.enter(ANA, 'peso muerto rumano'), 'invalid_credentials');
 });

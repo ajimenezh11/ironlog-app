@@ -6,7 +6,7 @@
 
 **Cuentas:** las lleva Supabase Auth (`auth.users`): correo, contraseña cifrada y, en los metadatos, `consent_at` (cuándo se aceptó el aviso de privacidad) y `privacy_version` (qué texto).
 
-**Datos:** una sola tabla, `public.records` (`supabase/esquema.sql`). Cada cosa apuntada es una fila.
+**Datos:** una tabla, `public.records` (`supabase/esquema.sql`). Cada cosa apuntada es una fila.
 
 | Columna | Tipo | Reglas |
 |---|---|---|
@@ -18,10 +18,24 @@
 
 - **Clave:** (`user_id`, `list`, `id`). Dos personas pueden tener el mismo `id`.
 - **Permisos:** quien ha entrado ve, crea, cambia y borra solo sus filas. Sin entrar no se puede nada. Hasta 20.000 filas por persona.
-- **`delete_account()`** borra la cuenta de quien la llama y, con ella, sus filas.
+- **`delete_account()`** borra la cuenta de quien la llama y, con ella, sus filas de las dos tablas.
 - **Catálogos:** los 109 ejercicios y los 223 alimentos no se copian a cada cuenta: salen de `db.seed.json`. En `records` solo están los que se añaden, los que se cambian y, como `{ "deleted": true }`, los que se borran.
 
-Las páginas no usan la tabla: piden los datos a `api-local.js`, que los tiene en memoria y contesta como una API REST con los recursos de los apartados siguientes.
+**Clasificación:** `public.ranking`, una fila por persona que se ha apuntado (ADR-036).
+
+| Columna | Tipo | Reglas |
+|---|---|---|
+| `user_id` | uuid | Clave. De quién es. Si se borra la cuenta, se borra la fila |
+| `alias` | text | De 3 a 20 letras, números, espacios, puntos o guiones; empieza y acaba en letra o número. Único, sin distinguir mayúsculas |
+| `global` | smallint | Puntos del rango global, de 0 a 700 |
+| `pecho`, `espalda`, `hombro`, `biceps`, `triceps`, `pierna`, `gemelos`, `abdominales` | smallint | Puntos de cada músculo, o vacío si no se ha medido |
+| `joined_at` | timestamptz | Cuándo se apuntó |
+
+- **Permisos:** cada persona ve, crea, cambia y borra solo su fila.
+- **`leaderboard(list)`** es lo único que enseña las de los demás: los 100 primeros del global o de un músculo, y quien pregunta. Devuelve `{ place, alias, points, mine, people }`. Hace falta cuenta.
+- La usa `js/servicios/clasificacion.js`. Los rangos no se guardan en ningún otro sitio: se calculan cada vez con las sesiones, el peso y el sexo.
+
+Las páginas no usan la tabla `records`: piden los datos a `api-local.js`, que los tiene en memoria y contesta como una API REST con los recursos de los apartados siguientes.
 
 ### 1.1 Entidad relacionada: `exercises`
 
@@ -105,7 +119,7 @@ Un bloque de 4 semanas (ADR-026). El último es el que está en marcha.
 
 ### 1.6 Ajustes y ficha: `settings` y `profile`
 
-Dos objetos únicos. `settings`: `{ increment, maxMinutes, sound, barKg, barZKg }` (subida de peso, aviso por tiempo, sonido y lo que pesan tus barras). `profile`: la última ficha de Crear (peso, altura, días, tiempo, objetivo, nivel, material, músculos a reforzar, zonas a cuidar y otras preferencias).
+Dos objetos únicos. `settings`: `{ increment, maxMinutes, sound, barKg, barZKg }` (subida de peso, aviso por tiempo, sonido y lo que pesan tus barras). `profile`: la última ficha de Crear (peso, altura, días, tiempo, objetivo, nivel, material, músculos a reforzar, zonas a cuidar y otras preferencias) y `sex` (`hombre` o `mujer`), que se pide en Rangos.
 
 ### 1.7 Peticiones que usa la aplicación
 

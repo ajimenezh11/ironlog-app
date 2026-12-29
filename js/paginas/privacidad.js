@@ -27,15 +27,19 @@ export function inicializar(view) {
       <ul>
         <li>Tu correo y tu contraseña. La contraseña se guarda cifrada: nadie puede leerla, tampoco quien lleva la app.</li>
         <li>Lo que escribes en la app: rutinas, entrenamientos, comidas, peso, altura, edad, sexo, objetivo y las molestias que indiques.</li>
+        <li>Si te apuntas a la clasificación, el apodo que elijas, los puntos de tus rangos y el día en que te apuntaste.</li>
         <li>El día en que aceptaste este texto.</li>
       </ul>
       <p>Tu peso, tus molestias y lo que comes dicen cosas de tu salud. Por eso se te pide permiso antes de guardarlos.</p>
 
+      <h2>Quién lo ve</h2>
+      <p>Solo tú, menos en la clasificación, que está en Progreso, Rangos. Si te apuntas, quien tenga cuenta ve tu apodo, tus puntos y tu puesto, en el global y en cada músculo. No ve tu correo, tu peso, tu sexo ni tus entrenamientos. Si no te apuntas, no sales. Puedes cambiar el apodo o quitarte cuando quieras, y se borra en el momento.</p>
+
       <h2>Para qué</h2>
-      <p>Solo para que la app funcione: hacerte el plan, enseñarte tu progreso y que lo tengas en todos tus dispositivos. No se venden, no se usan para publicidad y no hay programas que midan lo que haces.</p>
+      <p>Solo para que la app funcione: hacerte el plan, enseñarte tu progreso y que lo tengas en todos tus dispositivos. El sexo y el peso sirven también para que tus rangos se comparen con marcas de personas parecidas. No se venden, no se usan para publicidad y no hay programas que midan lo que haces.</p>
 
       <h2>Con qué permiso</h2>
-      <p>Con el tuyo, al marcar la casilla cuando creas la cuenta. Puedes retirarlo cuando quieras borrando la cuenta.</p>
+      <p>Con el tuyo, al marcar la casilla cuando creas la cuenta. Para la clasificación hace falta otro, que das al pulsar «Apuntarme». Puedes retirarlos cuando quieras: el primero, borrando la cuenta; el segundo, quitándote de la lista.</p>
 
       <h2>Dónde están y quién más interviene</h2>
       <ul>

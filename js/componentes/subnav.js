@@ -8,7 +8,7 @@ import { ui } from '../utilidades/ui.js';
 const SECTIONS = {
   rutinas: { label: 'Secciones de rutinas', links: [['#/rutinas', 'Mis rutinas'], ['#/ejercicios', 'Ejercicios']] },
   nutricion: { label: 'Secciones de nutrición', links: [['#/nutricion', 'Diario'], ['#/alimentos', 'Alimentos'], ['#/nutricion/objetivo', 'Objetivo']] },
-  progreso: { label: 'Secciones de progreso', links: [['#/progreso', 'Fuerza'], ['#/progreso/cuerpo', 'Peso y calorías'], ['#/progreso/historial', 'Historial']] }
+  progreso: { label: 'Secciones de progreso', links: [['#/progreso', 'Fuerza'], ['#/progreso/rangos', 'Rangos'], ['#/progreso/cuerpo', 'Peso y calorías'], ['#/progreso/historial', 'Historial']] }
 };
 
 /** HTML de las pestañas de una sección, con la página actual marcada. */

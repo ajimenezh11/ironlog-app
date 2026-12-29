@@ -64,6 +64,73 @@ drop trigger if exists records_check on public.records;
 create trigger records_check before insert or update on public.records
   for each row execute function public.check_record();
 
+-- ---------- Clasificación ----------
+-- Solo está quien lo pide en la app (Progreso → Rangos → Clasificación). De cada persona se guardan un apodo y
+-- los puntos de sus rangos: ni el correo, ni lo que levanta, ni lo que pesa.
+create table if not exists public.ranking (
+  user_id     uuid        primary key default auth.uid() references auth.users (id) on delete cascade,
+  alias       text        not null,
+  global      smallint    not null,
+  pecho       smallint,
+  espalda     smallint,
+  hombro      smallint,
+  biceps      smallint,
+  triceps     smallint,
+  pierna      smallint,
+  gemelos     smallint,
+  abdominales smallint,
+  joined_at   timestamptz not null default now(),
+  -- De 3 a 20 letras o números. Sin arroba, para que nadie ponga su correo sin querer
+  constraint ranking_alias  check (alias ~ '^[A-Za-z0-9ÁÉÍÓÚÜÑÇáéíóúüñç][A-Za-z0-9ÁÉÍÓÚÜÑÇáéíóúüñç ._-]{1,18}[A-Za-z0-9ÁÉÍÓÚÜÑÇáéíóúüñç]$'),
+  constraint ranking_points check (
+    global between 0 and 700 and pecho between 0 and 700 and espalda between 0 and 700 and hombro between 0 and 700 and biceps between 0 and 700
+    and triceps between 0 and 700 and pierna between 0 and 700 and gemelos between 0 and 700 and abdominales between 0 and 700)
+);
+create unique index if not exists ranking_one_alias on public.ranking (lower(alias));
+
+-- Cada persona solo toca su fila, y tampoco puede leer las demás: para eso está leaderboard()
+alter table public.ranking enable row level security;
+
+drop policy if exists "Cada persona ve su puesto" on public.ranking;
+create policy "Cada persona ve su puesto" on public.ranking
+  for select to authenticated using (user_id = (select auth.uid()));
+
+drop policy if exists "Cada persona se apunta" on public.ranking;
+create policy "Cada persona se apunta" on public.ranking
+  for insert to authenticated with check (user_id = (select auth.uid()));
+
+drop policy if exists "Cada persona cambia su puesto" on public.ranking;
+create policy "Cada persona cambia su puesto" on public.ranking
+  for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+drop policy if exists "Cada persona se borra" on public.ranking;
+create policy "Cada persona se borra" on public.ranking
+  for delete to authenticated using (user_id = (select auth.uid()));
+
+revoke all on public.ranking from anon, authenticated;
+grant select, insert, update, delete on public.ranking to authenticated;
+
+-- Los 100 primeros de una lista ('global' o un músculo) y, si no está entre ellos, quien pregunta.
+-- Devuelve el apodo y los puntos, nunca de quién son. people es cuánta gente hay en esa lista.
+create or replace function public.leaderboard(list text default 'global')
+  returns table (place bigint, alias text, points smallint, mine boolean, people bigint)
+  language sql stable security definer set search_path = '' as $$
+  with marks as (
+    select r.user_id, r.alias, case leaderboard.list
+      when 'global' then r.global when 'pecho' then r.pecho when 'espalda' then r.espalda when 'hombro' then r.hombro
+      when 'biceps' then r.biceps when 'triceps' then r.triceps when 'pierna' then r.pierna
+      when 'gemelos' then r.gemelos when 'abdominales' then r.abdominales end as points
+    from public.ranking r
+  ), sorted as (
+    select rank() over (order by m.points desc) as place, m.alias, m.points, m.user_id = (select auth.uid()) as mine, count(*) over () as people
+    from marks m where m.points > 0
+  )
+  select s.place, s.alias, s.points, s.mine, s.people from sorted s
+  where s.place <= 100 or s.mine order by s.place, lower(s.alias) limit 200
+$$;
+revoke execute on function public.leaderboard(text) from public, anon;
+grant execute on function public.leaderboard(text) to authenticated;
+
 -- ---------- Borrar la cuenta ----------
 -- Borra a quien la llama y, en cascada, todo lo que tenía guardado.
 create or replace function public.delete_account() returns void

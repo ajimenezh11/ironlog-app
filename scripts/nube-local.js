@@ -167,7 +167,7 @@ export async function createCloud({ folder } = {}) {
     res.writeHead(303, { Location: params.get('redirect_to') + '#' + new URLSearchParams(answer) }).end();
   }
 
-  // ---------- Tabla records: la consulta la hace el papel que toque (anon o authenticated), con sus reglas ----------
+  // ---------- Tablas: la consulta la hace el papel que toque (anon o authenticated), con sus reglas ----------
   async function asUser(req, work) {
     const claims = readToken(req);
     return db.transaction(async tx => {
@@ -177,10 +177,11 @@ export async function createCloud({ folder } = {}) {
     });
   }
   const FIELDS = ['user_id', 'list', 'id', 'data', 'created_at', 'updated_at'];
+  const RANKING = ['user_id', 'alias', 'global', 'pecho', 'espalda', 'hombro', 'biceps', 'triceps', 'pierna', 'gemelos', 'abdominales'];
   /** Filtros de la dirección (columna=eq.valor) convertidos en SQL con parámetros. */
-  function where(params) {
-    const used = [...params].filter(([key]) => FIELDS.includes(key));
-    return { sql: used.length ? ' where ' + used.map(([key], i) => key + '::text = $' + (i + 1)).join(' and ') : '', values: used.map(([, value]) => value.replace(/^eq\./, '')) };
+  function where(params, fields = FIELDS, from = 1) {
+    const used = [...params].filter(([key]) => fields.includes(key));
+    return { sql: used.length ? ' where ' + used.map(([key], i) => key + '::text = $' + (i + from)).join(' and ') : '', values: used.map(([, value]) => value.replace(/^eq\./, '')) };
   }
 
   const rest = {
@@ -211,6 +212,30 @@ export async function createCloud({ folder } = {}) {
       const { sql, values } = where(params);
       await asUser(req, tx => tx.query('delete from public.records' + sql, values));
       return null;
+    },
+    async 'GET ranking'(req, params) {
+      const { sql, values } = where(params, RANKING);
+      const columns = params.get('select').split(',').filter(c => RANKING.includes(c)).join(', ');
+      return (await asUser(req, tx => tx.query(`select ${columns} from public.ranking${sql}`, values))).rows;
+    },
+    async 'POST ranking'(req, params, body) {
+      const keys = Object.keys(body).filter(k => RANKING.includes(k));
+      await asUser(req, tx => tx.query(`insert into public.ranking (${keys}) values (${keys.map((k, i) => '$' + (i + 1))})
+        on conflict (user_id) do update set ${keys.map(k => k + ' = excluded.' + k)}`, keys.map(k => body[k])));
+      return null;
+    },
+    async 'PATCH ranking'(req, params, body) {
+      const keys = Object.keys(body).filter(k => RANKING.includes(k)), { sql, values } = where(params, RANKING, keys.length + 1);
+      await asUser(req, tx => tx.query(`update public.ranking set ${keys.map((k, i) => k + ' = $' + (i + 1))}${sql}`, [...keys.map(k => body[k]), ...values]));
+      return null;
+    },
+    async 'DELETE ranking'(req, params) {
+      const { sql, values } = where(params, RANKING);
+      await asUser(req, tx => tx.query('delete from public.ranking' + sql, values));
+      return null;
+    },
+    async 'POST rpc/leaderboard'(req, params, { list }) {
+      return (await asUser(req, tx => tx.query('select * from public.leaderboard($1)', [list || 'global']))).rows;
     },
     async 'POST rpc/delete_account'(req) {
       await asUser(req, tx => tx.query('select public.delete_account()'));

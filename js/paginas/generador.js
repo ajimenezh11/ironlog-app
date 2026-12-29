@@ -240,7 +240,7 @@ function render(view, { mode, swap = null }) {
         assumed = 'No me has dicho qué días puedes, así que he puesto ' + listText(p.days.map(d => d.toLowerCase())) + '.';
       }
       // De lo escrito solo se recuerdan las preferencias que valen para la próxima vez
-      store.saveProfile({ ...Object.fromEntries(Object.keys(DEFAULTS).map(k => [k, p[k]])), priorities: state.base.priorities || [], supersets: state.base.supersets });
+      store.saveProfile({ ...saved, ...Object.fromEntries(Object.keys(DEFAULTS).map(k => [k, p[k]])), priorities: state.base.priorities || [], supersets: state.base.supersets });
       const profile = normalizeProfile({ ...p, weight: data.weight || 75, height: data.height || 175 });
       build({ profile, text: box.value.trim(), seed: Math.floor(Math.random() * 1e6), today, context, assumed });
     });

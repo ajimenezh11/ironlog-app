@@ -16,6 +16,7 @@ const SKIN = new THREE.Color(0x3b3f41);  // piel
 const REST = new THREE.Color(0x5c6265);  // músculo sin trabajar
 const SOME = new THREE.Color(0x64801c);  // trabajado un poco
 const LIME = new THREE.Color(0xc6f432);  // el que más
+const WHITE = new THREE.Color(0xffffff);
 const FLOOR = -1.1;                      // altura del suelo en la escena
 
 const SEEN_FROM_BEHIND = ['espalda', 'triceps', 'gemelos'];
@@ -58,7 +59,8 @@ function buildPlatform() {
 
 /**
  * Monta la escena.
- * data: { pecho: { sets } } (cuentan más los que más series tengan) o { pecho: { share } } de 0 a 1
+ * data: { pecho: { sets } } (cuentan más los que más series tengan), { pecho: { share } } de 0 a 1 o
+ *   { pecho: { color: '#F3B72E' } } para pintarlo de un color (el de su rango)
  * onSelect(muscleKey | null) · scanning: muestra el aro que recorre el cuerpo (mientras se diseña un plan)
  */
 function mount(container, data, onSelect, { scanning = false } = {}) {
@@ -101,6 +103,7 @@ function mount(container, data, onSelect, { scanning = false } = {}) {
     const max = Math.max(1, ...Object.values(values).map(d => d.sets || 0));
     return malla.muscles.map(name => {
       const d = values[name] || {};
+      if (d.color) return new THREE.Color(d.color);
       const share = d.share != null ? Math.min(1, d.share) : (d.sets || 0) / max;
       return share <= 0 ? REST : SOME.clone().lerp(LIME, Math.pow(share, 1.6)); // la potencia separa mejor los tonos
     });
@@ -111,12 +114,14 @@ function mount(container, data, onSelect, { scanning = false } = {}) {
   const colors = mesh.geometry.getAttribute('color');
   const tint = target.map(() => REST.clone());
   let selected = null;
+  const painted = Object.values(data).some(d => d.color); // colores de rango, no de trabajo
 
   /** Pinta los vértices. reveal (0 a 1) pasa de los colores anteriores a los nuevos; pulse (0 a 1) hace latir el elegido. */
   function paint(reveal, pulse) {
     malla.muscles.forEach((name, i) => {
       tint[i].lerpColors(from[i], target[i], reveal);
-      if (name === selected) tint[i].lerp(LIME, 0.6 + 0.4 * pulse).multiplyScalar(1 + 0.25 * pulse);
+      if (name === selected && painted) tint[i].lerp(WHITE, 0.12 + 0.3 * pulse);
+      else if (name === selected) tint[i].lerp(LIME, 0.6 + 0.4 * pulse).multiplyScalar(1 + 0.25 * pulse);
       else if (selected) tint[i].lerp(SKIN, 0.7);
     });
     for (let i = 0, q = 0; q < extra.length; i++, q += 3) {

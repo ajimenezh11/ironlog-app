@@ -15,10 +15,10 @@ const PAGE = 1000;  // lo máximo que da Supabase en una petición
 const BATCH = 200;  // filas que se envían juntas al pasar lo de la prueba
 
 /** Qué ha pasado, dicho para quien usa la app. */
-function explain({ code, message }) {
+export function explain({ code, message }) {
   if (!code) return 'No hay conexión. Comprueba tu internet y prueba otra vez';
   if (code.startsWith('PGRST30')) return 'Tu sesión ha caducado. Vuelve a entrar';
-  if (code === 'PGRST205' || code === '42P01') return 'Falta crear la tabla en Supabase con supabase/esquema.sql';
+  if (['PGRST202', 'PGRST205', '42P01'].includes(code)) return 'Falta poner al día la base de datos con supabase/esquema.sql';
   return 'La base de datos no ha podido hacerlo (' + code + ': ' + message + ')';
 }
 

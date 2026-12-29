@@ -4,9 +4,13 @@
  * (sobrecarga progresiva), récords personales y volumen semanal.
  * Son funciones puras: reciben datos y devuelven resultados.
  */
+import { ASSISTED } from '../dominio/marcas.js';
 import { isoDay } from '../utilidades/fechas.js';
+import { kgText } from '../utilidades/formato.js';
 
 const DAY = 24 * 60 * 60 * 1000;
+/** ¿Los kilos de este ejercicio son ayuda? Entonces se progresa quitándolos y no hay récord de peso. */
+const isAssisted = exId => ASSISTED.includes(String(exId));
 
 /** 1RM estimado con la fórmula de Epley: peso × (1 + reps / 30). */
 function epley(kg, reps) {
@@ -64,19 +68,21 @@ function suggestion(sessions, item, increment, unit) {
   const last = lastEntry(sessions, item.exId);
   if (!last) return { kg: seconds ? 0 : null, reps: min, reason: seconds ? 'Primera vez: aguanta con buena postura' : 'Primera vez: elige un peso con el que te sobren 2 o 3 repeticiones', up: false };
 
-  const topKg = Math.max.apply(null, last.sets.map(s => s.kg));
+  const assisted = isAssisted(item.exId);
+  const topKg = (assisted ? Math.min : Math.max).apply(null, last.sets.map(s => s.kg));
   const workSets = last.sets.filter(s => s.kg === topKg);
   const enoughSets = workSets.length >= item.sets;
   const lowest = Math.min.apply(null, workSets.map(s => s.reps));
   const easy = workSets.every(s => s.rir >= 3); // anotaste que te sobraban 3 o más en todas
 
-  if (topKg > 0 && !seconds && (lowest + 2 < min || lowest > max + 2)) {
+  if (topKg > 0 && !seconds && !assisted && (lowest + 2 < min || lowest > max + 2)) {
     const kg = weightFor(sessions, item.exId, min, 2, increment);
     return { kg, reps: min, reason: 'Cambia el rango de repeticiones: peso calculado con tus últimas marcas', up: kg > topKg };
   }
   if (enoughSets && lowest >= max) {
     if (seconds) return { kg: topKg, reps: max + step, reason: 'Llegaste a ' + max + ' segundos: prueba con 5 más', up: true };
     if (topKg === 0) return { kg: 0, reps: max + 2, reason: 'Sin peso y llegaste al máximo: prueba con 2 repeticiones más', up: true };
+    if (assisted) return { kg: Math.max(0, round(topKg - increment, 0.25)), reps: min, reason: 'Llegaste a ' + max + ' en todas las series: quita ayuda y vuelve a ' + min, up: true };
     return { kg: round(topKg + increment * (easy ? 2 : 1), 0.25), reps: min, reason: 'Llegaste a ' + max + ' en todas las series' + (easy ? ' y te sobraban' : '') + ': sube peso y vuelve a ' + min, up: true };
   }
   const target = enoughSets ? Math.min(max, lowest + step) : min;
@@ -91,7 +97,7 @@ function suggestion(sessions, item, increment, unit) {
 /** Mejor peso y mejor 1RM estimado de un ejercicio. */
 function personalRecords(sessions, exId) {
   let bestKg = 0, best1RM = 0, bestKgDate = null, best1RMDate = null;
-  historyFor(sessions, exId).forEach(h => {
+  if (!isAssisted(exId)) historyFor(sessions, exId).forEach(h => {
     h.sets.forEach(s => {
       if (s.kg > bestKg) { bestKg = s.kg; bestKgDate = h.date; }
       const e = epley(s.kg, s.reps);
@@ -111,8 +117,8 @@ function newRecords(previousSessions, session, getName) {
     if (!before.bestKg) return; // la primera vez no cuenta como récord
     const maxKg = Math.max.apply(null, done.map(s => s.kg));
     const max1RM = Math.max.apply(null, done.map(s => epley(s.kg, s.reps)));
-    if (maxKg > before.bestKg) out.push(getName(e.exId) + ': ' + maxKg + ' kg (récord de peso)');
-    else if (max1RM > before.best1RM + 0.01) out.push(getName(e.exId) + ': 1RM ' + round(max1RM) + ' kg');
+    if (maxKg > before.bestKg) out.push(getName(e.exId) + ': ' + kgText(maxKg) + ' kg (récord de peso)');
+    else if (max1RM > before.best1RM + 0.01) out.push(getName(e.exId) + ': 1RM ' + kgText(round(max1RM)) + ' kg');
   });
   return out;
 }
@@ -121,7 +127,7 @@ function newRecords(previousSessions, session, getName) {
 function progressSeries(sessions, exId) {
   return historyFor(sessions, exId).map(h => ({
     date: h.date,
-    oneRM: round(Math.max.apply(null, h.sets.map(s => epley(s.kg, s.reps))), 0.5),
+    oneRM: isAssisted(exId) ? 0 : round(Math.max.apply(null, h.sets.map(s => epley(s.kg, s.reps))), 0.5),
     topKg: Math.max.apply(null, h.sets.map(s => s.kg))
   }));
 }

@@ -15,7 +15,7 @@ Está en **https://ajimenezh11.github.io/ironlog-app/**. A 29 de diciembre de 20
 | Paso | Estado |
 |---|---|
 | 1. Proyecto de Supabase | Hecho (Irlanda) |
-| 2. Tabla y reglas | Hecho. Comprobado en la base de datos real con dos cuentas inventadas que no se guardaron |
+| 2. Tablas y reglas | Hecho, también la de la clasificación. Comprobado en la base de datos real con cuentas inventadas que no se guardaron |
 | 3. Contraseñas y direcciones | **Site URL** es la dirección de arriba. **Confirm email** está apagado hasta que haya correo propio (paso 4). Falta poner 8 como longitud mínima de la contraseña |
 | 4. Correos | **Falta.** Mientras tanto la cuenta se crea sin activarla y la contraseña no se puede recuperar |
 | 5. `js/environment.js` | Conectado. **Falta** el nombre y el correo de contacto del aviso de privacidad |
@@ -35,12 +35,12 @@ El resto de la guía sirve para montarla desde cero o en otra cuenta. Reserva un
 2. **Database password:** genera una y guárdala en tu gestor de contraseñas. La app no la usa.
 3. **Region:** elige una ciudad concreta de la Unión Europea: **Frankfurt**, **Ireland** o **Paris**. La opción general «Europe» puede acabar en Londres o Zúrich, que no son de la UE. No se puede cambiar después.
 
-## 2. Crea la tabla y sus reglas
+## 2. Crea las tablas y sus reglas
 
 1. Abre **SQL Editor** (https://supabase.com/dashboard/project/_/sql/new).
 2. Pega todo el contenido de `supabase/esquema.sql` y pulsa **Run**. Tiene que decir que ha ido bien, sin filas.
 
-Esas reglas son las que impiden que una persona vea los datos de otra. `npm test` las comprueba con dos cuentas.
+Esas reglas son las que impiden que una persona vea los datos de otra. `npm test` las comprueba con dos cuentas. El archivo se puede ejecutar las veces que haga falta: no borra nada. Hay que repetirlo cuando una versión nueva de la app lo cambie, **antes** de publicarla.
 
 ## 3. Contraseñas y direcciones
 
@@ -119,6 +119,7 @@ Con dos correos distintos y, si puedes, desde el móvil y el ordenador:
 - **Privacidad.** La app guarda peso, molestias y comidas, que la ley trata como datos de salud. El aviso (`#/privacidad`) y la casilla del registro son un **borrador**: que los revise alguien que sepa de protección de datos. Pregúntale también por el contrato con quien guarda los datos (Supabase tiene uno, el *Data Processing Addendum*) y por el registro de actividades. La Agencia Española de Protección de Datos publica guías gratuitas en https://www.aepd.es.
 - **Plan gratuito de Supabase.** 500 MB y 50.000 usuarios al mes. Si casi nadie la usa durante una semana, pueden pausar el proyecto: se reactiva desde el panel y no se pierde nada, pero mientras tanto la app no carga.
 - **Copias de seguridad.** El plan gratuito no las ofrece. Cada persona puede descargar lo suyo en Ajustes. Para copiarlo todo hay que usar la herramienta de línea de comandos de Supabase o pasar al plan de pago.
+- **Apodos.** Quien se apunta a la clasificación elige el que quiere. Si alguno ofende, bórralo en Supabase, **Table Editor → ranking**: la persona deja de salir y sus datos siguen igual.
 - **GitHub Pages** no permite alojar un negocio. Si algún día cobras por la app, la misma carpeta se puede subir a otro alojamiento (y habrá que cambiar las direcciones del paso 3).
 
 ## Si algo falla
@@ -126,7 +127,7 @@ Con dos correos distintos y, si puedes, desde el móvil y el ordenador:
 | Lo que pasa | Qué mirar |
 |---|---|
 | «Todavía no se pueden crear cuentas» | `SUPABASE` está vacío en `js/environment.js` (paso 5) o no se ha publicado el cambio |
-| «Falta crear la tabla en Supabase» | Paso 2 |
+| «Falta poner al día la base de datos» | Paso 2: ejecuta otra vez `supabase/esquema.sql` |
 | «La base de datos no ha podido hacerlo (42501…)» | Las reglas no están completas: vuelve a ejecutar `supabase/esquema.sql`, se puede repetir |
 | «Todavía no se pueden enviar correos a esa dirección» | Falta el paso 4. Para que se registre gente mientras tanto, apaga **Confirm email** (paso 3) |
 | No llega el correo | Spam primero. Después, **Authentication → Logs** en Supabase: dice si Gmail ha rechazado la contraseña |

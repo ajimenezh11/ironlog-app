@@ -34,6 +34,8 @@
  *   #/alimentos/nuevo                 Alta de alimento
  *   #/alimentos/:id                   Edición de alimento
  *   #/progreso                        Progreso en el gimnasio
+ *   #/progreso/rangos                 Rango de cada músculo y el global
+ *   #/progreso/clasificacion          Tu puesto entre quienes han querido salir
  *   #/progreso/cuerpo                 Peso corporal y calorías
  *   #/progreso/historial              Entrenamientos guardados
  *   #/ajustes                         Ajustes
@@ -69,6 +71,8 @@ import * as nutricionObjetivo from './paginas/nutricion-objetivo.js';
 import * as alimentos from './paginas/alimentos.js';
 import * as alimentoEditar from './paginas/alimento-editar.js';
 import * as progreso from './paginas/progreso.js';
+import * as rangos from './paginas/rangos.js';
+import * as clasificacion from './paginas/clasificacion.js';
 import * as progresoCuerpo from './paginas/progreso-cuerpo.js';
 import * as historial from './paginas/historial.js';
 import * as ajustes from './paginas/ajustes.js';
@@ -108,6 +112,8 @@ const routes = [
   { re: /^#\/alimentos\/nuevo$/, page: alimentoEditar, fixed: { id: null } },
   { re: /^#\/alimentos\/([\w-]+)$/, page: alimentoEditar, keys: ['id'] },
   { re: /^#\/progreso$/, page: progreso },
+  { re: /^#\/progreso\/rangos$/, page: rangos },
+  { re: /^#\/progreso\/clasificacion$/, page: clasificacion },
   { re: /^#\/progreso\/cuerpo$/, page: progresoCuerpo },
   { re: /^#\/progreso\/historial$/, page: historial },
   { re: /^#\/ajustes$/, page: ajustes }

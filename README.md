@@ -22,7 +22,7 @@ Abre **http://localhost:3000**. Funciona entera, también las cuentas: un progra
 | Comando | Qué hace |
 |---|---|
 | `npm start` | La app con las cuentas y los datos en tu ordenador (carpeta `.nube-local`; si la borras, empiezas de cero) |
-| `npm test` | 230 pruebas automáticas, incluidas las de las cuentas y las reglas de la base de datos |
+| `npm test` | 254 pruebas automáticas, incluidas las de las cuentas y las reglas de la base de datos |
 | `npm run web` | La app en http://localhost:5500 con tu Supabase de verdad, como estará en internet |
 | `npm run revisar` | Dice qué falta en `js/environment.js` antes de publicar y si se ha colado algo secreto |
 | `npm run datos` y `npm run modelo` | Vuelven a generar los datos de ejemplo y el cuerpo 3D |
@@ -48,6 +48,7 @@ Paso a paso, con lo que ya está hecho y lo que falta, en **[doc/poner-en-intern
 | **Rutinas y ejercicios** | Rutinas propias y 109 ejercicios con su técnica. |
 | **Nutrición** | Diario de comidas, 223 alimentos, productos envasados por código de barras y objetivo de calorías. |
 | **Progreso** | En qué subes, recuperación de cada músculo en un cuerpo 3D, peso e historial. |
+| **Rangos** | De Hierro a Iridio, uno por músculo y otro global, según lo que levantas, tu peso y tu sexo. Dice con qué marca subes al siguiente. Quien quiera se apunta con un apodo a la clasificación. |
 | **Ajustes** | Barras de tu gimnasio, sonido, cuenta y copia de seguridad en JSON. |
 
 Los planes los hacen reglas escritas en JavaScript, no una inteligencia artificial. Son orientativos y no sustituyen a un profesional.
@@ -55,6 +56,7 @@ Los planes los hacen reglas escritas en JavaScript, no una inteligencia artifici
 ## Seguridad y privacidad
 
 - Cada persona solo puede leer y cambiar lo suyo. Lo impide la base de datos (`supabase/esquema.sql`), no el código del navegador.
+- Lo único que ven los demás es el apodo y los puntos de quien se apunta a la clasificación.
 - En este repositorio no hay ninguna clave secreta. `npm run revisar` avisa si aparece una.
 - La página solo ejecuta su propio código y solo se comunica con Supabase, Open Food Facts y wger (política de seguridad en `index.html`).
 - El aviso de privacidad (`#/privacidad`) es un borrador: hay que revisarlo antes de abrir la app al público.
@@ -68,7 +70,7 @@ js/environment.js                       configuración: lo único que hay que re
 js/servicios/                           cuenta · almacen-nube · api-local · datos · http · nutricion…
 js/logica/                              reglas de los planes, el progreso y la nutrición (sin DOM, con pruebas)
 js/paginas/ · js/componentes/           pantallas y piezas que se repiten
-supabase/                               tabla, reglas de acceso, correos y sus pruebas
+supabase/                               tablas, reglas de acceso, correos y sus pruebas
 scripts/ · tests/                       servidor local, revisión antes de publicar y pruebas
 doc/                                    documentación técnica (empezar por doc/README.md)
 ```
