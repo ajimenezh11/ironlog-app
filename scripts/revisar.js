@@ -23,7 +23,8 @@ else {
   if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(address)) problems.push('La dirección de Supabase tiene que ser como https://xxxxxxxx.supabase.co, sin nada detrás.');
   if (isSecretKey(KEY)) problems.push('KEY es una clave SECRETA. Quítala, cámbiala en Supabase (ya no vale guardarla) y pon la publicable.');
   else if (!KEY) problems.push('Falta KEY, la clave publicable.');
-  Object.entries(env.OWNER).filter(([, value]) => !value).forEach(([name]) => problems.push('Falta OWNER.' + name + ': sale en el aviso de privacidad.'));
+  if (!env.OWNER.MAIL) notes.push('La app no tiene correo propio: «Confirm email» tiene que estar apagado en Supabase y nadie puede recuperar su contraseña.');
+  Object.entries(env.OWNER).filter(([name, value]) => !value && name !== 'MAIL').forEach(([name]) => problems.push('Falta OWNER.' + name + ': sale en el aviso de privacidad.'));
 }
 
 const SECRET = /sb_secret_[\w-]{10,}|service_role["'\s:]+eyJ|-----BEGIN [A-Z ]*PRIVATE KEY-----|postgres(ql)?:\/\/[^\s"']+:[^\s"']+@/;

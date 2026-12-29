@@ -41,7 +41,7 @@ export function inicializar(view) {
       <ul>
         <li><b>Supabase</b> guarda las cuentas y los datos, en ${own('REGION')}.</li>
         <li><b>GitHub Pages</b> sirve la web. Los dos reciben la dirección IP desde la que te conectas.</li>
-        <li><b>${own('MAIL')}</b> envía los correos para activar la cuenta y cambiar la contraseña.</li>
+        ${env.OWNER.MAIL ? '<li><b>' + own('MAIL') + '</b> envía los correos para activar la cuenta y cambiar la contraseña.</li>' : ''}
         <li><b>Open Food Facts</b> y <b>wger</b> reciben lo que buscas, sin saber quién eres, solo cuando buscas en ellos un producto o un ejercicio.</li>
       </ul>
 

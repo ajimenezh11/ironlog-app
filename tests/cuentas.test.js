@@ -116,6 +116,26 @@ await test('Contraseña equivocada, corta o correo que ya existe', async () => {
   assert.equal(await account.register(ANA, 'otra contraseña'), 'correo', 'no dice que el correo ya tiene cuenta');
   assert.equal(cloud.mails.length, before);
 });
+await test('Con «Confirm email» apagado se entra al crear la cuenta, sin ningún correo', async () => {
+  const session = [...saved], before = cloud.mails.length;
+  saved.clear();
+  cloud.confirmEmail = false;
+  try {
+    const { account } = await openApp();
+    assert.equal(await account.register('directa@ejemplo.com', KEY), 'dentro');
+    assert.equal(account.user.email, 'directa@ejemplo.com');
+    assert.equal(cloud.mails.length, before);
+    await account.leave();
+    const again = await openApp();
+    await fails(again.account.register('directa@ejemplo.com', KEY), 'user_already_exists');
+    await again.account.enter('directa@ejemplo.com', KEY);
+    assert.equal(again.account.user.email, 'directa@ejemplo.com');
+  } finally {
+    cloud.confirmEmail = true;
+    saved.clear();
+    session.forEach(([key, value]) => saved.set(key, value));
+  }
+});
 
 console.log('Guardar en la nube');
 await test('Una cuenta nueva empieza con los catálogos y nada apuntado', async () => {

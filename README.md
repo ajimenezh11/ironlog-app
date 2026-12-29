@@ -6,7 +6,7 @@ App web de gimnasio y nutrición: escribes cómo quieres entrenar, te hace el pl
 
 Está hecha con HTML, CSS y JavaScript, sin frameworks. Las cuentas y los datos se guardan en Supabase (PostgreSQL). Nació como proyecto de clase de Alberto Jiménez Hernández (2.º DAW, IES Castelar, Badajoz); esta es la versión para usarla en internet.
 
-**Pruébala: https://ajimenezh11.github.io/ironlog-app/** (con «Probar sin cuenta» no hace falta registrarse). Todavía no está abierta a todo el mundo: faltan los correos de registro y revisar el aviso de privacidad. Cómo va, en [doc/poner-en-internet.md](doc/poner-en-internet.md).
+**Pruébala: https://ajimenezh11.github.io/ironlog-app/** (con «Probar sin cuenta» no hace falta registrarse). Está en pruebas: la app todavía no tiene correo propio, así que quien olvida la contraseña no puede recuperarla, y falta que alguien revise el aviso de privacidad. Cómo va, en [doc/poner-en-internet.md](doc/poner-en-internet.md).
 
 ## Probarla en tu ordenador
 
@@ -22,7 +22,7 @@ Abre **http://localhost:3000**. Funciona entera, también las cuentas: un progra
 | Comando | Qué hace |
 |---|---|
 | `npm start` | La app con las cuentas y los datos en tu ordenador (carpeta `.nube-local`; si la borras, empiezas de cero) |
-| `npm test` | 228 pruebas automáticas, incluidas las de las cuentas y las reglas de la base de datos |
+| `npm test` | 229 pruebas automáticas, incluidas las de las cuentas y las reglas de la base de datos |
 | `npm run web` | La app en http://localhost:5500 con tu Supabase de verdad, como estará en internet |
 | `npm run revisar` | Dice qué falta en `js/environment.js` antes de publicar y si se ha colado algo secreto |
 | `npm run datos` y `npm run modelo` | Vuelven a generar los datos de ejemplo y el cuerpo 3D |

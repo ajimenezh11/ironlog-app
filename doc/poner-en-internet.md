@@ -16,11 +16,11 @@ Está en **https://ajimenezh11.github.io/ironlog-app/**. A 29 de diciembre de 20
 |---|---|
 | 1. Proyecto de Supabase | Hecho (Irlanda) |
 | 2. Tabla y reglas | Hecho. Comprobado en la base de datos real con dos cuentas inventadas que no se guardaron |
-| 3. Direcciones | Hecho: **Site URL** es la dirección de arriba. Falta poner 8 como longitud mínima de la contraseña |
-| 4. Correos | **Falta.** Hasta entonces solo puede registrarse quien es miembro del proyecto de Supabase |
+| 3. Contraseñas y direcciones | **Site URL** es la dirección de arriba. **Confirm email** está apagado hasta que haya correo propio (paso 4). Falta poner 8 como longitud mínima de la contraseña |
+| 4. Correos | **Falta.** Mientras tanto la cuenta se crea sin activarla y la contraseña no se puede recuperar |
 | 5. `js/environment.js` | Conectado. **Falta** el nombre y el correo de contacto del aviso de privacidad |
 | 6. La web en GitHub | Hecho |
-| 7. Prueba con dos cuentas | **Falta** |
+| 7. Prueba con dos cuentas | Hecho en la web el registro con correo de activación, desde un móvil Android. **Falta** el resto de la lista |
 | 8. Antes de dársela a la gente | **Falta** la revisión del aviso de privacidad |
 
 El resto de la guía sirve para montarla desde cero o en otra cuenta. Reserva una hora larga y sigue este orden.
@@ -46,7 +46,9 @@ Esas reglas son las que impiden que una persona vea los datos de otra. `npm test
 
 Tu dirección será `https://TU-USUARIO.github.io/ironlog-app/`, con tu usuario de GitHub y el nombre del repositorio del paso 6.
 
-1. **Authentication → Providers → Email** (https://supabase.com/dashboard/project/_/auth/providers?provider=Email): deja activado **Confirm email** y pon 8 como longitud mínima de la contraseña.
+1. **Authentication → Sign In / Providers** (https://supabase.com/dashboard/project/_/auth/providers): deja encendido **Confirm email** y, dentro de **Email**, pon 8 como longitud mínima de la contraseña.
+
+   Si todavía no vas a hacer el paso 4, apaga **Confirm email** mientras tanto. Sin correo propio, los enlaces solo te llegan a ti y nadie más puede registrarse. Con él apagado, cualquiera puede usar un correo que no es suyo: sirve para probarla con conocidos, no para abrirla al público.
 2. **Authentication → URL Configuration** (https://supabase.com/dashboard/project/_/auth/url-configuration): en **Site URL** pon tu dirección completa, con la barra del final, y pulsa **Save changes**. Los enlaces de los correos vuelven ahí.
 
 ## 4. Conecta los correos
@@ -73,6 +75,7 @@ Para empezar sirve una cuenta de Gmail **creada solo para la app** (la contrase�
    - **Reset password:** `supabase/correos/cambiar-contrasena.html`
 
    Además de estar en español, su enlace no se gasta si un programa de correo lo abre para revisarlo.
+5. Enciende **Confirm email** si lo habías apagado (paso 3) y escribe `Gmail` en `OWNER.MAIL` (paso 5).
 
 Con esto caben unos 500 correos al día (límite de Gmail) y 30 por hora (de Supabase, que se puede subir en **Rate Limits**). Cuando tengas un dominio propio, cambia Gmail por un servicio de envío como Resend o Brevo: es menos probable que los correos acaben en spam.
 
@@ -80,7 +83,7 @@ Con esto caben unos 500 correos al día (límite de Gmail) y 30 por hora (de Sup
 
 1. `SUPABASE.URL`: la dirección del proyecto, `https://xxxxxxxx.supabase.co`. Sale en el botón **Connect** del panel.
 2. `SUPABASE.KEY`: la clave **publicable**, `sb_publishable_…`, de **Settings → API Keys**. Nunca la secreta (`sb_secret_…` o `service_role`): esa se salta las reglas del paso 2.
-3. `OWNER`: tu nombre, un correo de contacto, la ciudad del paso 1 y el servicio de correo. Sale en el aviso de privacidad, porque quien da sus datos tiene derecho a saberlo.
+3. `OWNER`: tu nombre, un correo de contacto, la ciudad del paso 1 y el servicio de correo (vacío mientras no hagas el paso 4: el registro avisa entonces de que la contraseña no se puede recuperar). Sale en el aviso de privacidad, porque quien da sus datos tiene derecho a saberlo.
 4. Comprueba que no falta nada: `npm run revisar`.
 
 `npm run web` abre en http://localhost:5500 la app con tu Supabase de verdad. Para que ahí funcionen los enlaces de los correos, añade esa dirección a **Redirect URLs**.
@@ -125,7 +128,7 @@ Con dos correos distintos y, si puedes, desde el móvil y el ordenador:
 | «Todavía no se pueden crear cuentas» | `SUPABASE` está vacío en `js/environment.js` (paso 5) o no se ha publicado el cambio |
 | «Falta crear la tabla en Supabase» | Paso 2 |
 | «La base de datos no ha podido hacerlo (42501…)» | Las reglas no están completas: vuelve a ejecutar `supabase/esquema.sql`, se puede repetir |
-| «Todavía no se pueden enviar correos a esa dirección» | Falta el paso 4 |
+| «Todavía no se pueden enviar correos a esa dirección» | Falta el paso 4. Para que se registre gente mientras tanto, apaga **Confirm email** (paso 3) |
 | No llega el correo | Spam primero. Después, **Authentication → Logs** en Supabase: dice si Gmail ha rechazado la contraseña |
 | El enlace del correo abre `localhost` | **Site URL** (paso 3) |
 | «Se han pedido muchos correos seguidos» | El límite por hora: **Rate Limits** |

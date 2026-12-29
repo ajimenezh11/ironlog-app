@@ -1,8 +1,10 @@
 /**
  * paginas/registro.js
- * Crear una cuenta con correo y contraseña. Después hay que activarla con el enlace que llega al correo.
+ * Crear una cuenta con correo y contraseña. Después hay que activarla con el enlace que llega al correo,
+ * salvo mientras la app no tenga correo propio (env.MAIL_READY): entonces se entra directamente.
  */
 import { access } from '../componentes/acceso.js';
+import { env } from '../environment.js';
 import { account } from '../servicios/cuenta.js';
 import { ui } from '../utilidades/ui.js';
 
@@ -13,11 +15,14 @@ const CONSENT = `
     <p class="small"><a href="#/privacidad">Qué se guarda y cómo se borra</a></p>
   </div>`;
 
+/** Quien la olvide se queda fuera: hay que decirlo antes de que la escriba. */
+const KEEP_IT = env.MAIL_READY ? '' : '<p class="small">Guárdala bien: si la olvidas, de momento no se puede recuperar.</p>';
+
 export function inicializar(view) {
   let stop = null;
   access.mount(view, {
     title: 'Crea tu cuenta',
-    fields: access.emailField() + access.passwordField({ fresh: true }) + CONSENT,
+    fields: access.emailField() + access.passwordField({ fresh: true }) + KEEP_IT + CONSENT,
     schema: {
       email: access.rules.email,
       password: access.rules.newPassword,

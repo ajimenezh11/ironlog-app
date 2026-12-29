@@ -102,8 +102,10 @@ export async function createCloud({ folder } = {}) {
       if (!/^\S+@\S+\.\S+$/.test(email || '')) throw new ApiError(400, 'validation_failed', 'Unable to validate email address: invalid format');
       checkPassword(password);
       let user = await byEmail(email);
+      if (user && !cloud.confirmEmail) throw new ApiError(422, 'user_already_exists', 'User already registered');
       if (user && user.email_confirmed_at) return { ...publicUser(user), id: crypto.randomUUID(), identities: [] }; // como Supabase, no dice que ya existe
       user = user || await one('insert into auth.users (email, encrypted_password, raw_user_meta_data) values ($1, $2, $3) returning *', [email.toLowerCase(), hashPassword(password), data || {}]);
+      if (!cloud.confirmEmail) return openSession(await one('update auth.users set email_confirmed_at = now() where id = $1 returning *', [user.id]));
       await sendMail(user, 'email', req, params.get('redirect_to'));
       return publicUser(user);
     },
@@ -246,5 +248,7 @@ export async function createCloud({ folder } = {}) {
     return true;
   }
 
-  return { handle, mails, db, close: () => db.close() };
+  /** confirmEmail es el ajuste «Confirm email» de Supabase: si está apagado, la cuenta nace activada. */
+  const cloud = { handle, mails, db, confirmEmail: true, close: () => db.close() };
+  return cloud;
 }

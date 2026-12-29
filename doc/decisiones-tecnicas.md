@@ -358,6 +358,15 @@
 - **Decisión:** (2). Se activa con un ajuste del repositorio y no hace falta mantener una automatización.
 - **Consecuencias:** `.nojekyll` es obligatorio, porque sin él GitHub no sirve `vendor/`. Se sirve todo el repositorio, también `doc/` y `tests/`: no puede haber nada privado. Si una prueba falla, se publica igual: hay que pasar `npm test` y `npm run revisar` antes de unir un cambio a `main`.
 
+### ADR-034 — Registro sin activar la cuenta mientras no haya correo propio
+
+- **Estado:** Provisional, hasta conectar un correo (paso 4 de `poner-en-internet.md`).
+- **Fecha:** 2026-12-29.
+- **Contexto:** El correo que trae Supabase solo escribe a los miembros del proyecto. Con la activación encendida, nadie más podía registrarse.
+- **Opciones:** (1) esperar a tener correo propio; (2) apagar **Confirm email** y crear la cuenta ya activada.
+- **Decisión:** (2), para que la prueben conocidos.
+- **Consecuencias:** Alguien puede registrarse con un correo que no es suyo, y quien olvida la contraseña no puede recuperarla: el registro lo avisa. Lo que ve cada persona no cambia, porque las reglas de la base de datos son las mismas. Hay que volver a encenderlo antes de abrirla al público.
+
 ---
 
 ## Pendiente

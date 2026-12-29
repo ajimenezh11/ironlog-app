@@ -121,7 +121,7 @@ Cada archivo de `js/paginas/` exporta:
 ## Flujos
 
 ### Crear una cuenta
-1. `registro.js` valida el correo, la contraseña y la casilla del permiso. `account.register()` la crea y envía el correo.
+1. `registro.js` valida el correo, la contraseña y la casilla del permiso. `account.register()` la crea y envía el correo. Mientras la app no tenga correo propio (`env.MAIL_READY`), entra directamente y no hay paso 2.
 2. El enlace del correo abre la app con un código detrás de la almohadilla. `cuenta.js` lo lee, lo quita de la dirección y `confirmar.js` enseña un botón. Al pulsarlo, el código se cambia por la sesión (ADR-030).
 3. `app.js` carga los datos. Si la cuenta está vacía y en ese navegador se había probado la app, pregunta si se pasa lo que se creó (`offerTrial`).
 

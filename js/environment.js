@@ -21,7 +21,7 @@ const OWNER = {
   NAME: '',   // nombre y apellidos de quien lleva la app
   EMAIL: '',  // correo para preguntas sobre los datos
   REGION: 'Irlanda', // dónde está la base de datos
-  MAIL: 'Supabase'   // servicio que envía los correos: cambiarlo al conectar un correo propio
+  MAIL: ''    // servicio que envía los correos de la app: vacío mientras no tenga uno propio (paso 4 de la guía)
 };
 
 /* ---------- Lo demás no hace falta tocarlo ---------- */
@@ -33,6 +33,11 @@ export const env = Object.freeze({
   LOCAL,
   CLOUD: Object.freeze(LOCAL ? { URL: location.origin, KEY: 'sb_publishable_local' } : SUPABASE),
   OWNER: Object.freeze(OWNER),
+  /**
+   * ¿La app puede enviar correos? Mientras no pueda, la cuenta se crea sin activarla («Confirm email» apagado
+   * en Supabase) y el registro avisa de que la contraseña no se puede recuperar.
+   */
+  MAIL_READY: LOCAL || OWNER.MAIL !== '',
   /** Fecha del aviso de privacidad. Se guarda con cada cuenta para saber qué texto aceptó. */
   PRIVACY_VERSION: '2026-12-29',
   /** Dirección inventada: las peticiones de datos no salen del navegador, las contesta servicios/api-local.js. */
