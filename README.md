@@ -6,6 +6,8 @@ App web de gimnasio y nutrición: escribes cómo quieres entrenar, te hace el pl
 
 Está hecha con HTML, CSS y JavaScript, sin frameworks. Las cuentas y los datos se guardan en Supabase (PostgreSQL). Nació como proyecto de clase de Alberto Jiménez Hernández (2.º DAW, IES Castelar, Badajoz); esta es la versión para usarla en internet.
 
+**Pruébala: https://ajimenezh11.github.io/ironlog-app/** (con «Probar sin cuenta» no hace falta registrarse). Todavía no está abierta a todo el mundo: faltan los correos de registro y revisar el aviso de privacidad. Cómo va, en [doc/poner-en-internet.md](doc/poner-en-internet.md).
+
 ## Probarla en tu ordenador
 
 Necesitas [Node.js](https://nodejs.org) 20 o superior. En una terminal, dentro de esta carpeta:
@@ -31,7 +33,9 @@ Abre **http://localhost:3000**. Funciona entera, también las cuentas: un progra
 
 ## Ponerla en internet
 
-Paso a paso en **[doc/poner-en-internet.md](doc/poner-en-internet.md)**: crear el proyecto de Supabase, conectar los correos, rellenar `js/environment.js` y publicar la web con GitHub Pages.
+Los archivos se sirven desde la rama `main` de este repositorio: lo que entra en `main` se publica solo en un par de minutos. Antes de unir un cambio hay que pasar `npm test` y `npm run revisar`.
+
+Paso a paso, con lo que ya está hecho y lo que falta, en **[doc/poner-en-internet.md](doc/poner-en-internet.md)**: crear el proyecto de Supabase, conectar los correos, rellenar `js/environment.js` y publicar la web con GitHub Pages.
 
 ## Qué se puede hacer
 
@@ -51,7 +55,7 @@ Los planes los hacen reglas escritas en JavaScript, no una inteligencia artifici
 ## Seguridad y privacidad
 
 - Cada persona solo puede leer y cambiar lo suyo. Lo impide la base de datos (`supabase/esquema.sql`), no el código del navegador.
-- En este repositorio no hay ninguna clave secreta, y la publicación se para si aparece una.
+- En este repositorio no hay ninguna clave secreta. `npm run revisar` avisa si aparece una.
 - La página solo ejecuta su propio código y solo se comunica con Supabase, Open Food Facts y wger (política de seguridad en `index.html`).
 - El aviso de privacidad (`#/privacidad`) es un borrador: hay que revisarlo antes de abrir la app al público.
 

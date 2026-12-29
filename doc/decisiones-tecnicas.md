@@ -350,11 +350,19 @@
 - **Contexto:** El peso, las molestias y las comidas hablan de la salud de una persona.
 - **Decisión:** casilla sin marcar en el registro, con la fecha y la versión del texto guardadas en la cuenta; edad mínima de 16 años; copia de todos los datos y borrado de la cuenta desde Ajustes; sin analítica ni cookies de seguimiento.
 
+### ADR-033 — Publicar desde la rama main
+
+- **Estado:** Implantada.
+- **Fecha:** 2026-12-29.
+- **Opciones:** (1) publicar con GitHub Actions, que pasa las pruebas y no publica si fallan; (2) que GitHub Pages sirva la rama `main` tal cual.
+- **Decisión:** (2). Se activa con un ajuste del repositorio y no hace falta mantener una automatización.
+- **Consecuencias:** `.nojekyll` es obligatorio, porque sin él GitHub no sirve `vendor/`. Se sirve todo el repositorio, también `doc/` y `tests/`: no puede haber nada privado. Si una prueba falla, se publica igual: hay que pasar `npm test` y `npm run revisar` antes de unir un cambio a `main`.
+
 ---
 
 ## Pendiente
 
 - Revisión legal del aviso de privacidad y del registro (ADR-032).
-- Probar con un proyecto real de Supabase, correos de verdad y móviles reales: aquí se ha probado con `scripts/nube-local.js` y Chromium.
+- Registro, correos y borrado de una cuenta en la web publicada, con dos personas y móviles reales. En la web ya se ha comprobado que arranca, que la prueba sin cuenta funciona y que habla con Supabase; lo demás, solo con `scripts/nube-local.js` y Chromium.
 - Open Food Facts y wger en directo desde el navegador.
 - Un CAPTCHA en el registro, si aparecen cuentas falsas (Supabase lo admite).

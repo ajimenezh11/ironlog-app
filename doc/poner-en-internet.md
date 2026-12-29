@@ -8,7 +8,22 @@ Al terminar tendrás una dirección web donde cualquiera puede crear su cuenta y
 | Correos | Una cuenta de correo | Envía los enlaces para activar la cuenta y cambiar la contraseña |
 | La web | GitHub Pages | Sirve los archivos |
 
-Reserva una hora larga. Hazlo en el ordenador y en este orden.
+## Cómo está ahora
+
+Está en **https://ajimenezh11.github.io/ironlog-app/**. A 29 de diciembre de 2026:
+
+| Paso | Estado |
+|---|---|
+| 1. Proyecto de Supabase | Hecho (Irlanda) |
+| 2. Tabla y reglas | Hecho. Comprobado en la base de datos real con dos cuentas inventadas que no se guardaron |
+| 3. Direcciones | Hecho: **Site URL** es la dirección de arriba. Falta poner 8 como longitud mínima de la contraseña |
+| 4. Correos | **Falta.** Hasta entonces solo puede registrarse quien es miembro del proyecto de Supabase |
+| 5. `js/environment.js` | Conectado. **Falta** el nombre y el correo de contacto del aviso de privacidad |
+| 6. La web en GitHub | Hecho |
+| 7. Prueba con dos cuentas | **Falta** |
+| 8. Antes de dársela a la gente | **Falta** la revisión del aviso de privacidad |
+
+El resto de la guía sirve para montarla desde cero o en otra cuenta. Reserva una hora larga y sigue este orden.
 
 **Antes de nada, pruébala en tu ordenador:** `npm install` y `npm start`. En http://localhost:3000 funciona todo, también las cuentas. Los correos no salen a internet: se leen en http://localhost:3000/_correo.
 
@@ -29,10 +44,10 @@ Esas reglas son las que impiden que una persona vea los datos de otra. `npm test
 
 ## 3. Contraseñas y direcciones
 
-Tu dirección será `https://TU-USUARIO.github.io/ironlog/`, con tu usuario de GitHub y el nombre del repositorio del paso 6.
+Tu dirección será `https://TU-USUARIO.github.io/ironlog-app/`, con tu usuario de GitHub y el nombre del repositorio del paso 6.
 
 1. **Authentication → Providers → Email** (https://supabase.com/dashboard/project/_/auth/providers?provider=Email): deja activado **Confirm email** y pon 8 como longitud mínima de la contraseña.
-2. **Authentication → URL Configuration** (https://supabase.com/dashboard/project/_/auth/url-configuration): en **Site URL** pon tu dirección completa, con la barra del final, y añádela también en **Redirect URLs**. Los enlaces de los correos vuelven ahí.
+2. **Authentication → URL Configuration** (https://supabase.com/dashboard/project/_/auth/url-configuration): en **Site URL** pon tu dirección completa, con la barra del final, y pulsa **Save changes**. Los enlaces de los correos vuelven ahí.
 
 ## 4. Conecta los correos
 
@@ -72,17 +87,19 @@ Con esto caben unos 500 correos al día (límite de Gmail) y 30 por hora (de Sup
 
 ## 6. Súbela a GitHub
 
-1. Crea en GitHub un repositorio llamado `ironlog`, vacío y **público** (con el plan gratuito, GitHub Pages solo funciona en repositorios públicos). Que se vea el código no es un problema: no lleva nada secreto.
+1. Crea en GitHub un repositorio llamado `ironlog-app`, vacío y **público** (con el plan gratuito, GitHub Pages solo funciona en repositorios públicos). Que se vea el código no es un problema: no lleva nada secreto.
 2. En la carpeta del proyecto:
 
    ```bash
    git branch -M main
-   git remote add origin https://github.com/TU-USUARIO/ironlog.git
+   git remote add origin https://github.com/TU-USUARIO/ironlog-app.git
    git push -u origin main
    ```
 
-3. En el repositorio, **Settings → Pages → Source: GitHub Actions**.
-4. En **Actions**, abre «Pruebas y publicación» y pulsa **Run workflow**. Pasa las pruebas, la revisión y publica. A partir de ahí, cada subida a `main` publica sola; si algo falla, se queda la versión anterior.
+3. En el repositorio, **Settings → Pages → Build and deployment**: en **Source** deja **Deploy from a branch**, elige la rama **main** y la carpeta **/ (root)**, y pulsa **Save**.
+4. En un par de minutos está en tu dirección. A partir de ahí, lo que entra en `main` se publica solo, aunque las pruebas fallen: pasa `npm test` y `npm run revisar` antes.
+
+El archivo vacío `.nojekyll` tiene que estar en el repositorio. Sin él, GitHub no sirve la carpeta `vendor` y la app no arranca.
 
 ## 7. Compruébala con dos cuentas
 
@@ -112,7 +129,8 @@ Con dos correos distintos y, si puedes, desde el móvil y el ordenador:
 | No llega el correo | Spam primero. Después, **Authentication → Logs** en Supabase: dice si Gmail ha rechazado la contraseña |
 | El enlace del correo abre `localhost` | **Site URL** (paso 3) |
 | «Se han pedido muchos correos seguidos» | El límite por hora: **Rate Limits** |
-| La publicación sale en rojo en GitHub | Abre el paso que ha fallado. Si es «Revisar la configuración», dice qué falta en `js/environment.js` |
+| Has subido un cambio y se ve lo de antes | El navegador guarda los archivos unos 10 minutos. Espera o recarga sin caché |
+| La pantalla se queda en el logotipo | Falta `.nojekyll` (paso 6) o un archivo que no se ha subido |
 
 ## De dónde sale lo que dice esta guía
 

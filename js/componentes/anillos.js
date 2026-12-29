@@ -9,8 +9,9 @@ import { ui } from '../utilidades/ui.js';
 /**
  * Anillos de fuera hacia dentro. rings: [{ ratio, cls }] (ratio 1 = vuelta completa).
  * Cada anillo es un círculo cuyo trazo se corta con stroke-dasharray: «lleno, resto».
+ * Con estos grosores cabe dentro un número de cuatro cifras.
  */
-function svg(rings, { size = 200, width = 14, gap = 4 } = {}) {
+function svg(rings, { size = 200, width = 11, gap = 3 } = {}) {
   const center = size / 2;
   return '<svg class="rings" viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true">' + rings.map((ring, i) => {
     const radius = center - width / 2 - i * (width + gap);

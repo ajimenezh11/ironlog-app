@@ -1,6 +1,6 @@
 /**
- * revisar.js: lo que hay que mirar antes de publicar (npm run revisar). GitHub lo ejecuta en cada subida y,
- * si algo falla, no publica.
+ * revisar.js: lo que hay que mirar antes de publicar (npm run revisar). Se pasa a mano antes de unir un
+ * cambio a main, porque lo que entra en main se publica solo.
  *  - js/environment.js no lleva una clave secreta;
  *  - si las cuentas están conectadas, el aviso de privacidad dice quién responde de los datos;
  *  - en los archivos que se publican no hay nada con pinta de secreto.
