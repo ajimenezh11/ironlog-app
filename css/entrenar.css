@@ -1,0 +1,85 @@
+/* =========================================================
+   IronLog · entrenar.css
+   Entrenamiento en curso: se mira de reojo y se toca con prisa,
+   así que lo importante es grande y está siempre en el mismo sitio.
+   ========================================================= */
+
+.clock { font-weight: 750; font-stretch: 112%; font-variant-numeric: tabular-nums; padding: 5px 6px; }
+.clock.over { color: var(--danger); }
+.train-head h1 { font-size: 24px; }
+.train-head p { margin-top: 5px; }
+.train-bar { display: flex; gap: 4px; margin: 14px 0 6px; }
+.train-bar i { height: 8px; min-width: 6px; border-radius: 2px; background: linear-gradient(90deg, var(--lime) var(--p), var(--surface-2) 0); }
+.train-row { justify-content: flex-start; gap: 14px; min-height: 64px; }
+.train-row b { font-weight: 650; font-stretch: 92%; font-size: 17px; }
+.train-row.done b { color: var(--muted); font-weight: 550; }
+/* Círculo vacío que se tacha con el rotulador al terminar */
+.train-tick { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border: 2px solid #6C7275; border-radius: 50%; }
+.done .train-tick { border-color: var(--lime); background: var(--lime); color: var(--lime-dark); }
+.train-tick .ico { width: 18px; height: 18px; stroke-width: 3; }
+
+.train-board { margin-block: 12px; scroll-margin-top: 66px; }
+.tb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.tb-head h2 { padding-top: 5px; font-size: clamp(26px, 7.8vw, 34px); font-weight: 800; font-stretch: 122%; letter-spacing: -.035em; line-height: 1.02; outline: none; overflow-wrap: anywhere; }
+.tb-goal { margin-top: 8px; color: var(--muted); }
+.tb-hint { margin-top: 4px; font-weight: 600; line-height: 1.55; }
+.tb-hint:not(.up) { font-weight: 450; }
+#plates { margin: 10px -16px 0; }
+.plates-text { padding: 0 16px; font-weight: 650; }
+.tb-inputs { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; margin-top: 18px; }
+.tb-inputs.one { grid-template-columns: 1fr; }
+.stepper { min-width: 0; padding-top: 9px; border-top: 2.5px solid var(--ink); }
+.stepper label { display: block; font-size: 15px; font-weight: 600; }
+.stepper input { width: 100%; height: 72px; margin: 2px 0 8px; padding: 0; border: 0; border-radius: 6px; background: transparent; font-size: clamp(50px, 15.6vw, 66px); appearance: textfield; -moz-appearance: textfield; }
+.stepper input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.stepper input:focus { outline: none; background: var(--board-2); }
+.stepper input[aria-invalid] { background: #F6D4CF; }
+/* Al cargar más peso, el número se ensancha un instante */
+.bump { animation: bump .22s ease-out; }
+@keyframes bump { from { font-stretch: 92%; } }
+.stepper div { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.stepper button { height: 58px; border: 0; border-radius: var(--radius-s); background: var(--board-2); font-size: 30px; font-weight: 500; line-height: 1; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; }
+.stepper button:hover { background: var(--board-line); }
+.stepper button:active { background: var(--ink); color: var(--lime); }
+.train-board .field-error { margin-top: 12px; }
+.set-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.set { min-width: 46px; min-height: 44px; display: grid; place-items: center; padding: 6px 12px; border: 1.5px solid var(--board-line); border-radius: 99px; background: none; font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.set.now { border-color: var(--ink); border-width: 2.5px; }
+.set.on { border-color: transparent; background: var(--lime); cursor: pointer; }
+.set.more { border-style: dashed; border-color: var(--ink-2); font-size: 20px; font-weight: 500; cursor: pointer; }
+.tb-pair { margin-top: 16px; font-weight: 650; }
+.tb-fold { margin-top: 14px; }
+.tb-fold + .tb-fold { margin-top: 0; }
+.tb-fold > :not(summary) { padding-bottom: 14px; }
+.board-in > .tb-fold:last-child { margin-bottom: -10px; }
+
+/* Descanso */
+.rest-big { font-size: clamp(96px, 30vw, 132px); margin: 2px 0 10px -4px; }
+.rest-line { height: 12px; border-radius: 3px; background: var(--board-2); overflow: hidden; }
+.rest-line i { display: block; height: 100%; width: 100%; background: var(--ink); transition: width .25s linear; }
+.ending .rest-line i { background: #7FA300; }
+.rest-tools { display: flex; gap: 8px; margin-top: 14px; }
+.rest-next { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 17px; }
+.rir { margin: 18px 0 0; padding: 0; border: 0; }
+.rir legend { padding: 0; font-weight: 650; margin-bottom: 9px; }
+.rir div { display: grid; grid-template-columns: repeat(4, 1fr) 1.7fr; gap: 6px; }
+.rir .choice span { justify-content: center; padding: 6px; white-space: nowrap; }
+.rir .choice input:checked + span { background: var(--ink); color: var(--lime); }
+.train-end { margin-top: 26px; }
+
+/* Resumen */
+.summary h1 { font-size: clamp(34px, 10.4vw, 46px); }
+.summary .stats { margin: 6px 0 16px; }
+.records-title { margin-top: 20px; }
+.records { margin-top: 6px; }
+.records li { padding: 9px 0; border-top: 1px solid var(--line); font-weight: 600; }
+.summary + .row-actions { margin-top: 18px; }
+
+@media (min-width: 1000px) {
+  .train-board { margin-block: 16px; }
+  .tb-inputs { grid-template-columns: 1.1fr 1fr; gap: 28px; }
+  .stepper input { font-size: 76px; height: 84px; }
+  #plates { margin-inline: -26px; }
+  #plates .barbell { max-height: 190px; }
+  .plates-text { padding: 0 26px; }
+}

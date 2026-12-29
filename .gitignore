@@ -1,0 +1,7 @@
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+# Cuentas y datos de «npm start»: se quedan en este ordenador
+.nube-local/

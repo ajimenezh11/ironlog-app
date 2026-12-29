@@ -1,0 +1,11 @@
+<!--
+  Correo para activar una cuenta nueva. En Supabase: Authentication → Emails → Templates → «Confirm sign up».
+  Asunto: Activa tu cuenta de IronLog
+  Se pega todo lo que hay debajo de este comentario. No cambies lo que va entre llaves dobles: lo rellena Supabase.
+-->
+<div style="max-width: 460px; margin: 0 auto; padding: 24px 16px; font-family: Arial, sans-serif; font-size: 16px; line-height: 1.5; color: #16181A;">
+  <p style="font-size: 20px; font-weight: bold;">IronLog</p>
+  <p>Alguien ha creado una cuenta de IronLog con este correo. Si has sido tú, actívala con este botón:</p>
+  <p><a href="{{ .RedirectTo }}#token_hash={{ .TokenHash }}&type=email" style="display: inline-block; padding: 14px 22px; border-radius: 8px; background: #16181A; color: #C6F432; font-weight: bold; text-decoration: none;">Activar mi cuenta</a></p>
+  <p style="font-size: 14px; color: #555A53;">Si no has sido tú, no hagas nada: sin activarla, la cuenta no sirve.</p>
+</div>

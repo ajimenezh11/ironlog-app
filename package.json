@@ -1,0 +1,21 @@
+{
+  "name": "ironlog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IronLog: planes de gimnasio, entrenamientos, comidas y progreso, con una cuenta por persona",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/start.js",
+    "web": "node scripts/start.js --solo-web",
+    "test": "node tests/generator.test.js && node tests/interprete.test.js && node tests/entreno.test.js && node tests/nutrition.test.js && node tests/api-local.test.js && node tests/cuentas.test.js",
+    "revisar": "node scripts/revisar.js",
+    "datos": "node scripts/build-seed.js",
+    "modelo": "node scripts/build-cuerpo.js"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

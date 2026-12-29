@@ -1,0 +1,11 @@
+<!--
+  Correo para quien ha olvidado la contraseña. En Supabase: Authentication → Emails → Templates → «Reset password».
+  Asunto: Cambia tu contraseña de IronLog
+  Se pega todo lo que hay debajo de este comentario. No cambies lo que va entre llaves dobles: lo rellena Supabase.
+-->
+<div style="max-width: 460px; margin: 0 auto; padding: 24px 16px; font-family: Arial, sans-serif; font-size: 16px; line-height: 1.5; color: #16181A;">
+  <p style="font-size: 20px; font-weight: bold;">IronLog</p>
+  <p>Has pedido cambiar la contraseña de tu cuenta de IronLog. Hazlo con este botón:</p>
+  <p><a href="{{ .RedirectTo }}#token_hash={{ .TokenHash }}&type=recovery" style="display: inline-block; padding: 14px 22px; border-radius: 8px; background: #16181A; color: #C6F432; font-weight: bold; text-decoration: none;">Cambiar la contraseña</a></p>
+  <p style="font-size: 14px; color: #555A53;">Si no lo has pedido tú, no hagas nada: tu contraseña sigue siendo la misma.</p>
+</div>

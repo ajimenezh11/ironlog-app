@@ -1,0 +1,75 @@
+/* =========================================================
+   IronLog · cuenta.css
+   Bienvenida, registro, inicio de sesión y aviso de privacidad.
+   .outside en <body>: todavía no ha entrado nadie, así que no hay menú.
+   ========================================================= */
+
+.outside .bottomnav, .outside .gear { display: none; }
+.outside .app { padding-bottom: 24px; }
+.outside .topbar-extra .btn { min-height: 44px; }
+
+/* ---------- Bienvenida ---------- */
+.welcome h1 { font-size: clamp(34px, 10vw, 54px); }
+.welcome-ask { margin: 20px 0 6px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 21px; font-weight: 500; line-height: 1.55; max-width: 34ch; }
+/* El rotulador pasa una vez, de izquierda a derecha, como cuando se escribe en la app */
+.welcome-ask mark { box-shadow: none; padding: 1px 2px; background: linear-gradient(var(--lime), var(--lime)) no-repeat 0 0 / 100% 100%; animation: mark .35s ease-out both; }
+.welcome-ask mark:nth-of-type(1) { animation-delay: .7s; } .welcome-ask mark:nth-of-type(2) { animation-delay: .95s; }
+.welcome-ask mark:nth-of-type(3) { animation-delay: 1.2s; } .welcome-ask mark:nth-of-type(4) { animation-delay: 1.45s; }
+.welcome-ask mark:nth-of-type(5) { animation-delay: 1.7s; } .welcome-ask mark:nth-of-type(6) { animation-delay: 1.95s; }
+@keyframes mark { from { background-size: 0 100%; } }
+.welcome-ways { margin-top: 18px; }
+.welcome-ways .row { min-height: 64px; }
+.welcome-ways b { font-size: 18px; }
+.welcome-ways p { margin-top: 3px; }
+.welcome-list { margin: 26px 0 22px; }
+.welcome-list > div { display: grid; grid-template-columns: 92px 1fr; gap: 12px; padding: 12px 0; }
+.welcome-list dt { font-weight: 750; font-stretch: 108%; }
+.welcome-list dd { color: var(--muted); }
+.welcome .home-side > p + p { margin-top: 8px; }
+
+/* ---------- Formularios de la cuenta ---------- */
+.access { max-width: 480px; margin-inline: auto; }
+.access h1:focus { outline: none; }
+.access-text { margin-top: 10px; max-width: 46ch; }
+.access-text b { overflow-wrap: anywhere; }
+.access-fields:empty { display: none; }
+.access-fields { display: grid; gap: 18px; margin-top: 20px; }
+.access .note { background: var(--board-2); }
+.access-error { color: var(--danger); font-weight: 600; }
+.access-extra { margin-top: 12px; }
+.access-after { margin: 20px 0 0; line-height: 1.9; }
+.access-fields a, .access-after a { display: inline-block; padding: 6px 0; }
+.pass { position: relative; }
+.pass .input { padding-right: 88px; }
+.pass-show { position: absolute; right: 3px; top: 3px; bottom: 3px; min-width: 76px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; font-size: 15px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pass-show:hover { background: var(--line); }
+.consent { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: start; font-size: 15px; font-weight: 500; line-height: 1.4; cursor: pointer; }
+.field > label.consent { font-weight: 500; }
+.consent input { appearance: none; width: 26px; height: 26px; margin: 0; border: 2px solid var(--ink); border-radius: 6px; background: transparent; cursor: pointer; }
+.consent input:checked { background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C6F432' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.6 4.6L19 7.4'/%3E%3C/svg%3E") center / 20px no-repeat; }
+.has-error .consent input { border-color: var(--danger); }
+
+/* ---------- Tu cuenta, en Ajustes ---------- */
+#account p + .row-actions { margin-top: 14px; }
+#account .danger-ghost { margin: 8px 0 0 -14px; }
+.modal .pass { margin: 8px 0 0; }
+.modal .field { margin-top: 16px; }
+.modal form .modal-actions { margin-top: 22px; }
+
+/* ---------- Aviso de privacidad ---------- */
+.legal { max-width: 68ch; }
+.legal h2 { margin: 28px 0 8px; }
+.legal ul { display: grid; gap: 8px; padding-left: 20px; list-style: disc; }
+.legal ul + p, .legal h1 + p { margin-top: 10px; }
+.legal-back { margin-top: 28px; }
+
+/* ---------- Escritorio ---------- */
+@media (min-width: 1000px) {
+  .outside .app { display: block; max-width: 1120px; padding: 0 40px 40px; }
+  .outside .topbar { padding: 28px 0 24px; }
+  .outside .topbar-extra { order: 0; width: auto; margin: 0 0 0 auto; }
+  .outside .view { padding: 8px 0 40px; border-left: 0; }
+  .welcome .board-in { padding: 30px 30px 26px; }
+  .welcome .tray { padding-inline: 30px; }
+  .welcome-ways { margin-top: 0; }
+}
