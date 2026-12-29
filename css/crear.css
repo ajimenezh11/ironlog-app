@@ -59,9 +59,11 @@
 
 /* ---------- Plan ---------- */
 .plan-top { display: flex; align-items: center; justify-content: space-between; margin: 0 -10px 6px; }
+.plan-tools { display: flex; align-items: center; gap: 8px; padding-right: 10px; }
 .plan-title { margin-bottom: 18px; }
 .plan-title h1 { outline: none; }
 .plan-title p { margin-top: 9px; max-width: 58ch; }
+.plan-assumed { padding-left: 12px; border-left: 4px solid var(--lime); }
 .plan-days { padding: 0 0 14px; margin: -4px -4px 14px; border-bottom: 1px solid var(--line); }
 .plan-days > * { display: grid; justify-items: center; gap: 7px; padding: 4px 0; border: 0; background: none; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; }
 .plan-days .rest { font-weight: 500; color: var(--muted); cursor: default; }

@@ -48,5 +48,5 @@ function nextRoutine(plan, sessions, today, trainedToday) {
   }
   const last = sessions[sessions.length - 1];
   const i = last ? plan.findIndex(r => String(r.id) === String(last.routineId)) : -1;
-  return { routine: plan[(i + 1) % plan.length], days: 0 };
+  return { routine: plan[(i + 1) % plan.length], days: trainedToday ? 1 : 0 };
 }

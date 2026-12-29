@@ -22,7 +22,7 @@ Abre **http://localhost:3000**. Funciona entera, también las cuentas: un progra
 | Comando | Qué hace |
 |---|---|
 | `npm start` | La app con las cuentas y los datos en tu ordenador (carpeta `.nube-local`; si la borras, empiezas de cero) |
-| `npm test` | 229 pruebas automáticas, incluidas las de las cuentas y las reglas de la base de datos |
+| `npm test` | 230 pruebas automáticas, incluidas las de las cuentas y las reglas de la base de datos |
 | `npm run web` | La app en http://localhost:5500 con tu Supabase de verdad, como estará en internet |
 | `npm run revisar` | Dice qué falta en `js/environment.js` antes de publicar y si se ha colado algo secreto |
 | `npm run datos` y `npm run modelo` | Vuelven a generar los datos de ejemplo y el cuerpo 3D |

@@ -158,6 +158,8 @@ function render(view, params) {
       const { items } = routine;
       const n = items.length;
       view.querySelector('#hint').hidden = n < 2;
+      view.querySelector('#train').hidden = !n;
+      view.querySelector('#add').classList.toggle('primary', !n);
       view.querySelector('#totals').textContent = n ? n + (n === 1 ? ' ejercicio, ' : ' ejercicios, ') + items.reduce((sum, it) => sum + it.sets, 0) + ' series, unos ' + sessionMinutes(items, exById, 0) + ' minutos' : 'Todavía sin ejercicios.';
       if (!n) {
         list.innerHTML = '<li class="empty muted">Añade el primero con el botón de abajo.</li>';
@@ -294,11 +296,12 @@ function render(view, params) {
 
     // ---- Guardar (PUT) ----
     const saveBtn = view.querySelector('#save');
-    saveBtn.addEventListener('click', async () => {
+    /** Devuelve si se ha podido guardar. */
+    async function save() {
       const data = forms.submit(form, schema(routine.id));
-      if (!data) { view.querySelector('#meta-fold').open = true; toast.show('Revisa los datos de la rutina', 'error'); return; }
+      if (!data) { view.querySelector('#meta-fold').open = true; toast.show('Revisa los datos de la rutina', 'error'); return false; }
       const bad = Array.from(list.querySelectorAll('input[data-f]')).filter(i => checkField(i));
-      if (bad.length) { bad[0].focus(); toast.show('Hay valores de series no válidos', 'error'); return; }
+      if (bad.length) { bad[0].focus(); toast.show('Hay valores de series no válidos', 'error'); return false; }
       const payload = Object.assign({}, routine, { name: data.name, day: data.day, notes: data.notes });
       saveBtn.disabled = true;
       saveBtn.textContent = 'Guardando…';
@@ -311,17 +314,21 @@ function render(view, params) {
         saveState.textContent = 'Guardado';
         savebar.classList.remove('dirty');
         toast.show('Rutina guardada', 'ok');
+        return true;
       } catch (err) {
         toast.show(err.status === 404 ? 'Esta rutina ya no existe en el servidor' : 'No se ha podido guardar: ' + err.message, 'error');
+        return false;
       } finally {
         saveBtn.disabled = false;
         saveBtn.textContent = 'Guardar cambios';
       }
-    });
+    }
+    saveBtn.addEventListener('click', save);
 
-    view.querySelector('#train').addEventListener('click', e => {
-      if (dirty) { e.preventDefault(); toast.show('Guarda los cambios antes de entrenar', 'error'); }
-      else if (!routine.items.length) { e.preventDefault(); toast.show('Añade al menos un ejercicio', 'error'); }
+    view.querySelector('#train').addEventListener('click', async e => {
+      if (!dirty) return;
+      e.preventDefault(); // con cambios sin guardar, primero se guardan
+      if (await save()) location.hash = '#/entrenar/' + routine.id;
     });
 
     view.querySelector('#delete').addEventListener('click', async () => {

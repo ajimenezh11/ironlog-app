@@ -38,6 +38,12 @@ function svg(side, { from = 99 } = {}) {
 /** Peso de la barra con la que se hace un ejercicio, o 0 si no lleva barra. */
 const barFor = equipment => (equipment === 'Barra' ? store.state.settings.barKg : equipment === 'Barra Z' ? store.state.settings.barZKg : 0);
 
+/** Peso de la primera vez: nada si se hace con el cuerpo, la barra sola si lleva barra y '' (hay que elegirlo) en los demás. */
+function startKg(exId) {
+  const ex = store.getExercise(exId);
+  return !ex ? '' : ex.equipment === 'Peso corporal' ? 0 : barFor(ex.equipment) || '';
+}
+
 /** Texto de los discos de un lado: «Por lado: 25 + 5 + 1,25». */
 function describe(load) {
   if (!load) return 'Con menos peso que la barra sola';
@@ -45,4 +51,4 @@ function describe(load) {
   return text + (load.missing ? '. Faltan ' + decimals(load.missing) + ' kg que no se pueden montar' : '');
 }
 
-export const barbell = { svg, barFor, describe, load: (kg, bar) => loadBar(kg, bar) };
+export const barbell = { svg, barFor, startKg, describe, load: (kg, bar) => loadBar(kg, bar) };

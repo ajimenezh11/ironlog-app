@@ -6,23 +6,27 @@
 import { applyWeek } from './programa.js';
 import { logic } from './progreso.js';
 
-/** Hoja de un ejercicio: lo que pide la rutina, el peso sugerido y sus series por hacer. */
-export function buildEntry(item, sessions, increment, unit) {
+/**
+ * Hoja de un ejercicio: lo que pide la rutina, el peso sugerido y sus series por hacer.
+ * startKg: peso que se pone la primera vez ('' si tiene que elegirlo la persona).
+ */
+export function buildEntry(item, sessions, increment, unit, startKg = '') {
   const suggestion = logic.suggestion(sessions, item, increment, unit);
+  if (suggestion.kg == null && startKg === 0) suggestion.reason = 'Primera vez: para cuando te queden 2 o 3 repeticiones';
   return {
     exId: item.exId, group: item.group || null,
     target: { sets: item.sets, reps: item.reps, repsMax: item.repsMax || item.reps, rest: item.rest },
     suggestion,
-    sets: Array.from({ length: item.sets }, () => ({ kg: suggestion.kg == null ? '' : suggestion.kg, reps: suggestion.reps, done: false }))
+    sets: Array.from({ length: item.sets }, () => ({ kg: suggestion.kg == null ? startKg : suggestion.kg, reps: suggestion.reps, done: false }))
   };
 }
 
-/** Sesión nueva. program: { id, week, rir } si la rutina es de un bloque en marcha. */
-export function buildDraft(routine, { sessions, increment, unitOf, program = null }) {
+/** Sesión nueva. startKg(exId): ver buildEntry · program: { id, week, rir } si la rutina es de un bloque en marcha. */
+export function buildDraft(routine, { sessions, increment, unitOf, startKg = () => '', program = null }) {
   const items = program ? applyWeek(routine.items, program.week) : routine.items;
   return {
     routineId: routine.id, routineName: routine.name, startedAt: new Date().toISOString(),
-    program, entries: items.map(item => buildEntry(item, sessions, increment, unitOf(item.exId)))
+    program, entries: items.map(item => buildEntry(item, sessions, increment, unitOf(item.exId), startKg(item.exId)))
   };
 }
 

@@ -8,6 +8,7 @@
  *  2. CREACIÓN. El motor (servicios/motor.js) va contando cómo arma la semana y el cuerpo se enciende.
  *  3. PLAN. componentes/plan.js: se revisa, se cambia y se guarda como rutinas y bloque de 4 semanas.
  */
+import { barbell } from '../componentes/barra.js';
 import { modal } from '../componentes/modal.js';
 import { planView } from '../componentes/plan.js';
 import { marker } from '../componentes/rotulador.js';
@@ -18,7 +19,7 @@ import { three } from '../escenas3d/escenario.js';
 import { agenda } from '../logica/agenda.js';
 import { ordersToProfile } from '../logica/cambios.js';
 import { recovery, trainingContext } from '../logica/contexto.js';
-import { bmiInfo, countSets, normalizeProfile, recalc, setRange, toApiRoutine } from '../logica/generador.js';
+import { bmiInfo, countSets, listText, normalizeProfile, recalc, setRange, toApiRoutine } from '../logica/generador.js';
 import { interpret } from '../logica/interprete.js';
 import { buildDraft } from '../logica/sesion.js';
 import { store } from '../servicios/datos.js';
@@ -36,17 +37,21 @@ const HELP = {
   level: { principiante: 'Menos de 6 meses', intermedio: 'De 6 meses a 2 años', avanzado: 'Más de 2 años' }
 };
 const IDEAS = { false: ['más pecho', 'me molesta la rodilla', 'sin peso muerto', 'un día solo de brazos', 'abdominales todos los días'], true: ['pecho y bíceps', '40 minutos', 'solo mancuernas', 'sin barra'] };
+/** Días que se ponen si no se ha dicho ninguno. */
+const USUAL_DAYS = { principiante: ['Lunes', 'Miércoles', 'Viernes'], intermedio: ['Lunes', 'Martes', 'Jueves', 'Viernes'], avanzado: ['Lunes', 'Martes', 'Miércoles', 'Viernes', 'Sábado'] };
 const TIRED = { listo: 'listo', casi: 'casi', descanso: 'descansa' };
 
 // Se recuerda mientras la app está abierta: puedes ir a mirar otra cosa y volver a tu plan
 const memo = {};
 
+/** Solo falla lo que está mal escrito. Lo que falta no impide crear el plan: se pone un valor normal. */
 function schema(today) {
   const r = validation.rules;
+  const days = r.count(2, 6, 'días');
   return {
-    weight: today ? [r.number(30, 250, { unit: 'kg' })] : [r.required('Escribe tu peso'), r.number(30, 250, { unit: 'kg' })],
-    height: today ? [r.number(120, 230, { unit: 'cm' })] : [r.required('Escribe tu altura'), r.number(120, 230, { integer: true, unit: 'cm' })],
-    days: today ? [] : [r.count(2, 6, 'días')],
+    weight: [r.number(30, 250, { unit: 'kg' })],
+    height: [r.number(120, 230, { unit: 'cm' })],
+    days: today ? [] : [r.custom(v => (v.length ? days(v) : null))],
     minutes: [r.required('Elige el tiempo'), r.number(20, 240, { unit: 'minutos' })],
     goal: [r.required('Elige un objetivo'), r.oneOf(Object.keys(O.goal))],
     level: [r.required('Elige tu nivel'), r.oneOf(Object.keys(O.level))],
@@ -93,8 +98,8 @@ function formHTML(today, status) {
           <fieldset class="field" data-field="avoid"><legend>Zonas que hay que cuidar <span class="muted">(opcional)</span></legend>${checks('avoid', STRESS_ZONES)}
             <p class="muted small">Deja fuera los ejercicios que las cargan. No sustituye a un profesional.</p></fieldset>
           <div class="form-grid two">
-            <div class="field" data-field="weight"><label for="g-weight">Peso</label><div class="unit-input"><input class="input" id="g-weight" name="weight" type="number" inputmode="decimal" min="30" max="250" step="0.1"><span>kg</span></div>${error('weight')}</div>
-            <div class="field" data-field="height"><label for="g-height">Altura</label><div class="unit-input"><input class="input" id="g-height" name="height" type="number" inputmode="numeric" min="120" max="230" step="1"><span>cm</span></div>${error('height')}</div>
+            <div class="field" data-field="weight"><label for="g-weight"><span>Peso <span class="muted">(opcional)</span></span></label><div class="unit-input"><input class="input" id="g-weight" name="weight" type="number" inputmode="decimal" min="30" max="250" step="0.1"><span>kg</span></div>${error('weight')}</div>
+            <div class="field" data-field="height"><label for="g-height"><span>Altura <span class="muted">(opcional)</span></span></label><div class="unit-input"><input class="input" id="g-height" name="height" type="number" inputmode="numeric" min="120" max="230" step="1"><span>cm</span></div>${error('height')}</div>
           </div>
           <p class="muted small" id="bmi" aria-live="polite"></p>
           <details class="fold" id="more"><summary>Más opciones</summary>
@@ -109,6 +114,7 @@ function formHTML(today, status) {
               <datalist id="g-names">${store.exerciseList().map(e => '<option value="' + esc(e.name) + '">').join('')}</datalist>
               <div class="choice-row" id="excluded"></div></div>
           </details>
+          <button class="btn primary big block" type="submit">${today ? 'Crear sesión' : 'Crear plan'}</button>
         </div>
       </section>
     </form>`;
@@ -192,6 +198,7 @@ function render(view, { mode, swap = null }) {
 
     forms.liveClear(form);
     form.addEventListener('input', onField);
+    form.addEventListener('change', e => { if (e.target.name === 'height' && forms.toCm(e.target)) onField(e); });
     function onField(e) {
       const { name } = e.target;
       if (!name || name === 'text') return;
@@ -225,12 +232,17 @@ function render(view, { mode, swap = null }) {
     form.addEventListener('submit', e => {
       e.preventDefault();
       const data = forms.submit(form, schema(today));
-      if (!data) { toast.show('Falta algún dato en tu ficha', 'error'); return; }
+      if (!data) { toast.show(forms.firstError(form), 'error'); return; }
       const p = effective();
+      let assumed = '';
+      if (!today && !(p.days || []).length && !(p.sessions || []).length) {
+        p.days = USUAL_DAYS[p.level];
+        assumed = 'No me has dicho qué días puedes, así que he puesto ' + listText(p.days.map(d => d.toLowerCase())) + '.';
+      }
       // De lo escrito solo se recuerdan las preferencias que valen para la próxima vez
       store.saveProfile({ ...Object.fromEntries(Object.keys(DEFAULTS).map(k => [k, p[k]])), priorities: state.base.priorities || [], supersets: state.base.supersets });
       const profile = normalizeProfile({ ...p, weight: data.weight || 75, height: data.height || 175 });
-      build({ profile, text: box.value.trim(), seed: Math.floor(Math.random() * 1e6), today, context });
+      build({ profile, text: box.value.trim(), seed: Math.floor(Math.random() * 1e6), today, context, assumed });
     });
 
     paint();
@@ -288,7 +300,7 @@ function render(view, { mode, swap = null }) {
       const result = await engine.create(request, { onEvent, signal: control.signal });
       if (!alive || control.signal.aborted) return;
       Object.assign(memo[mode] || (memo[mode] = {}), {
-        plan: result.plan, profile: result.profile, seed: request.seed, context, past: [], chat: []
+        plan: result.plan, profile: result.profile, seed: request.seed, context, past: [], chat: [], assumed: request.assumed
       });
       showPlan();
       if (result.reply) toast.show(result.reply);
@@ -347,7 +359,7 @@ function render(view, { mode, swap = null }) {
     if (draft && !(await modal.confirm('Tienes otra sesión a medias', '«' + draft.routineName + '» se perderá si empiezas esta.', 'Empezar esta', true))) return;
     const [routine] = memo[mode].plan.routines;
     const unitOf = id => (store.getExercise(id) || {}).unit;
-    store.saveDraft(buildDraft({ ...toApiRoutine(routine), id: 'libre' }, { sessions: store.state.sessions, increment: store.state.settings.increment, unitOf }));
+    store.saveDraft(buildDraft({ ...toApiRoutine(routine), id: 'libre' }, { sessions: store.state.sessions, increment: store.state.settings.increment, unitOf, startKg: barbell.startKg }));
     delete memo[mode];
     location.hash = '#/entrenar/libre';
   }

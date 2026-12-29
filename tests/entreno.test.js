@@ -72,6 +72,7 @@ test('sin días fijos va la que sigue a la última', () => {
   const free = week3.map(r => ({ ...r, day: '' }));
   assert.strictEqual(plan([trained('2026-12-27', 'c')], '2026-12-28', free).next.routine.id, 'a');
   assert.strictEqual(plan([trained('2026-12-27', 'a')], '2026-12-28', free).next.routine.id, 'b');
+  assert.strictEqual(plan([trained('2026-12-28', 'a')], '2026-12-28', free).next.days, 1, 'si ya se ha entrenado hoy, lo siguiente no es hoy');
 });
 test('con un bloque en marcha solo cuentan sus rutinas', () => {
   const p = { id: 'p', start: '2026-12-21', routines: ['b'] };
@@ -123,6 +124,13 @@ test('si saltas a otro ejercicio, sigue por ahí y vuelve a lo pendiente', () =>
   const { entries } = draft();
   entries[1].sets.concat(entries[2].sets).forEach(s => { s.done = true; });
   assert.deepStrictEqual(nextSet(entries, 1), { e: 0, s: 0 });
+});
+test('la primera vez, sin peso si es con el cuerpo, con la barra si lleva barra y por elegir en lo demás', () => {
+  const first = { 1: 0, 2: 20, 3: '' };
+  const { entries } = buildDraft(routine, { sessions: [], increment: 2.5, unitOf: () => 'reps', startKg: id => first[id] });
+  assert.deepStrictEqual(entries.map(e => e.sets[0].kg), [0, 20, '']);
+  assert.match(entries[0].suggestion.reason, /te queden 2 o 3/);
+  assert.match(entries[1].suggestion.reason, /elige un peso/);
 });
 test('el bloque cambia las series de la sesión', () => {
   const d = buildDraft(routine, { sessions: [], increment: 2.5, unitOf: () => 'reps', program: { id: 'b', week: 4, rir: 4 } });

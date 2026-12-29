@@ -15,6 +15,7 @@ function show(msg, type) {
   const txt = document.createElement('span');
   txt.textContent = msg;
   t.append(ico, txt);
+  box.querySelectorAll('.toast:not(.error)').forEach(old => old.remove()); // de uno en uno: varios tapan la página
   box.appendChild(t);
   // Los errores se quedan un poco más para que dé tiempo a leerlos
   const ms = type === 'error' ? 5000 : 3200;

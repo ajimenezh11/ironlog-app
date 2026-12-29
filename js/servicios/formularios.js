@@ -94,6 +94,23 @@ function liveClear(form) {
   form.addEventListener('change', handler);
 }
 
+/** «Peso: debe estar entre 30 y 250 kg»: el primer error, con el nombre de su campo. */
+function firstError(form) {
+  const box = form.querySelector('.field.has-error');
+  if (!box) return 'Revisa los datos marcados';
+  const label = box.querySelector('label, legend').firstChild.textContent.replace(/\(.*/, '').trim();
+  const message = box.querySelector('.field-error').textContent;
+  return label + ': ' + message.charAt(0).toLowerCase() + message.slice(1);
+}
+
+/** Si alguien escribe su altura en metros (1,80), la pasa a centímetros. Devuelve si la ha cambiado. */
+function toCm(input) {
+  const n = Number(input.value);
+  if (!(n >= 1.2 && n <= 2.3)) return false;
+  input.value = Math.round(n * 100);
+  return true;
+}
+
 function setBusy(form, busy, label) {
   const btn = form.querySelector('[type="submit"]');
   if (!btn) return;
@@ -103,4 +120,4 @@ function setBusy(form, busy, label) {
   form.setAttribute('aria-busy', busy ? 'true' : 'false');
 }
 
-export const forms = { read, submit, showErrors, clearErrors, fill, liveClear, setBusy };
+export const forms = { read, submit, showErrors, clearErrors, fill, liveClear, firstError, toCm, setBusy };

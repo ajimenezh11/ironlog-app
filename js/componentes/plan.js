@@ -5,7 +5,8 @@
  *
  *   planView.mount(contenedor, state, { engine, onBack, onSave, onStart }) → función de limpieza, que
  *     además tiene ask(texto) para pedir un cambio desde fuera
- *   state = { plan, profile, seed, context, past: [], chat: [] }: la página lo guarda y aquí se va cambiando
+ *   state = { plan, profile, seed, context, past: [], chat: [], assumed }: la página lo guarda y aquí se va
+ *     cambiando. assumed: lo que faltaba por decir y se ha puesto por defecto.
  */
 import { exerciseSheet } from './ficha-ejercicio.js';
 import { modal } from './modal.js';
@@ -42,9 +43,10 @@ function mount(root, state, { engine, onBack, onSave, onStart }) {
       <div class="plan-top">
         <button class="btn-icon quiet" type="button" data-act="back" aria-label="Volver a los datos" title="Volver a los datos">${icon('anterior')}</button>
         <span class="muted small" id="version"></span>
-        <button class="btn-icon quiet" type="button" data-act="undo" aria-label="Deshacer el último cambio" title="Deshacer el último cambio">${icon('deshacer')}</button>
+        <div class="plan-tools"><button class="btn-icon quiet" type="button" data-act="undo" aria-label="Deshacer el último cambio" title="Deshacer el último cambio">${icon('deshacer')}</button>
+          <button class="btn primary sm" type="button" data-act="${single ? 'start' : 'save'}"><span>${single ? 'Empezar' : 'Guardar'}</span></button></div>
       </div>
-      <div class="plan-title"><h1 class="h-sm" id="plan-title" tabindex="-1"></h1><p class="muted" id="plan-why"></p></div>
+      <div class="plan-title"><h1 class="h-sm" id="plan-title" tabindex="-1"></h1><p class="muted" id="plan-why"></p>${state.assumed ? '<p class="plan-assumed">' + esc(state.assumed) + ' <button class="link-btn" type="button" data-act="back">Elegir otros días</button></p>' : ''}</div>
       <section class="board plan-board" aria-label="Sesiones del plan">
         <div class="board-in"><div id="tabs"></div><div id="session" ${single ? '' : 'role="tabpanel"'}></div></div>
         <button class="tray" type="button" data-act="${single ? 'start' : 'save'}"><span id="save-label"></span><small id="save-note"></small></button>
@@ -340,13 +342,15 @@ function mount(root, state, { engine, onBack, onSave, onStart }) {
     drawDay();
     $('#tab-' + i).focus({ preventScroll: true });
   }
-  root.addEventListener('keydown', e => { // flechas para cambiar de día, como en cualquier grupo de pestañas
+  // En el plan y no en root: root sigue ahí al volver al formulario y crear otro, y cada uno escucharía a la vez
+  const box = $('.plan');
+  box.addEventListener('keydown', e => { // flechas para cambiar de día, como en cualquier grupo de pestañas
     if (!e.target.closest('[role="tab"]') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
     e.preventDefault();
     const n = state.plan.routines.length;
     showDay((day + (e.key === 'ArrowRight' ? 1 : n - 1)) % n);
   });
-  root.addEventListener('change', e => {
+  box.addEventListener('change', e => {
     if (e.target.id !== 'move') return;
     const from = state.plan.routines[day].day, to = e.target.value;
     engine.moveDay(state, from, to, next => { apply(next, false); day = state.plan.routines.findIndex(r => r.day === to); drawDay(); });

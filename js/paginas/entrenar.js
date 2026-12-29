@@ -41,7 +41,7 @@ function newDraft(routine) {
   const { sessions, settings, programs } = store.state;
   const program = programOf(programs, routine.id);
   const week = program && programWeek(program);
-  return buildDraft(routine, { sessions, increment: settings.increment, unitOf, program: program && { id: program.id, week: week.week, rir: week.info.rir } });
+  return buildDraft(routine, { sessions, increment: settings.increment, unitOf, startKg: barbell.startKg, program: program && { id: program.id, week: week.week, rir: week.info.rir } });
 }
 
 function render(view, params) {
@@ -298,7 +298,7 @@ function render(view, params) {
     const left = e.sets.filter(s => !s.done).length || 1;
     const same = unitOf(e.exId) === other.unit;
     const target = same ? { ...e.target, sets: left } : { sets: left, reps: other.unit === 'seg' ? 30 : 10, repsMax: other.unit === 'seg' ? 45 : 15, rest: e.target.rest };
-    const fresh = buildEntry({ exId: other.id, group: e.group, ...target }, sessions, store.state.settings.increment, other.unit);
+    const fresh = buildEntry({ exId: other.id, group: e.group, ...target }, sessions, store.state.settings.increment, other.unit, barbell.startKg(other.id));
     if (e.sets.some(s => s.done)) {
       e.sets = e.sets.filter(s => s.done);
       e.group = null;
@@ -314,7 +314,7 @@ function render(view, params) {
       title: 'Añadir ejercicio',
       onPick: ex => {
         const seconds = ex.unit === 'seg';
-        draft.entries.push(buildEntry({ exId: ex.id, sets: 3, reps: seconds ? 30 : 10, repsMax: seconds ? 45 : 12, rest: 75 }, sessions, store.state.settings.increment, ex.unit));
+        draft.entries.push(buildEntry({ exId: ex.id, sets: 3, reps: seconds ? 30 : 10, repsMax: seconds ? 45 : 12, rest: 75 }, sessions, store.state.settings.increment, ex.unit, barbell.startKg(ex.id)));
         draft.current = draft.entries.length - 1;
         save();
         draw({ focus: true, scroll: true });
@@ -473,8 +473,8 @@ function showSummary(view, session, records) {
         <p class="today-text">${esc(session.routineName)} guardada. Llevas ${week.done} de ${week.total} sesiones esta semana.</p>
         <div class="week-bar" id="bar" aria-hidden="true"></div>
         <div class="stats">
-          <div class="stat"><p class="stat-n">${session.durationMin}</p><p class="stat-l">minutos</p></div>
-          <div class="stat"><p class="stat-n">${sets}</p><p class="stat-l">series</p></div>
+          <div class="stat"><p class="stat-n">${session.durationMin}</p><p class="stat-l">${session.durationMin === 1 ? 'minuto' : 'minutos'}</p></div>
+          <div class="stat"><p class="stat-n">${sets}</p><p class="stat-l">${sets === 1 ? 'serie' : 'series'}</p></div>
           <div class="stat"><p class="stat-n">${num(volume)}</p><p class="stat-l">kg movidos</p></div>
         </div>
         ${diff ? '<p>' + (diff > 0 ? '<mark>' + num(diff) + ' kg más</mark> que la última vez que la hiciste.' : num(-diff) + ' kg menos que la última vez. También cuenta.') + '</p>' : ''}

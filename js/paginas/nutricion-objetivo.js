@@ -173,6 +173,7 @@ function render(view) {
     }
 
     form.addEventListener('input', () => { update(); ui.setLeaveGuard(modal.confirmLeave); });
+    form.addEventListener('change', e => { if (e.target.name === 'height' && forms.toCm(e.target)) update(); });
     form.manual.addEventListener('change', () => toggleManual(form.manual.checked));
     form.addEventListener('submit', async e => {
       e.preventDefault();
